@@ -1,0 +1,13 @@
+runcmd:
+  - udevadm trigger -c add -s block -p ID_VENDOR=HC --verbose -p ID_MODEL=Volume
+  - mkdir /${volumename}
+  - echo ${device} /${volumename} ${format} rw,defaults 0 2 >> /etc/fstab
+  - systemctl daemon-reload
+  - mount -a
+
+power_state:
+  mode: reboot
+  delay: now
+  timeout: 5
+  condition: True
+# https://docs.cloud-init.io/en/latest/reference/modules.html#mod-cc-power-state-change

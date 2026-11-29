@@ -1,0 +1,57 @@
+# Register the provider
+terraform {
+  required_providers {
+    hcloud = {
+      source = "hetznercloud/hcloud"
+    }
+    local = {
+      source = "hashicorp/local"
+    }
+  }
+  required_version = ">= 1.5"
+}
+
+# Configure the Hetzner Cloud API token
+variable "hcloud_token" {
+  description = "Hetzner API token"
+  type        = string
+  nullable    = false
+  sensitive   = true
+}
+
+provider "hcloud" { token = var.hcloud_token }
+
+# Load the common configuration
+module "config" { source = "../Modules/Conf" }
+
+module "server" { source = "../Modules/Server" }
+
+module "hetzner" {
+  source       = "../Modules/Hetzner"
+  hcloud_token = var.hcloud_token
+}
+
+# Firewall
+module "firewall" {
+  source = "../Modules/Firewall"
+  rules = ["ssh"]
+}
+
+#SSH config
+module "ssh" {
+  source = "../Modules/SSH"
+  moduleDir = abspath(path.module)
+}
+
+#SSH wrapper
+module "ssh_wrapper" {
+  source           = "../Modules/SshKnownHosts"
+  moduleDir        = abspath(path.module)
+  bin              = module.config.bin
+  user_private_key = module.config.pk
+  host_public_key  = module.ssh.host_public_key
+  server           = hcloud_server.g01.id
+  user             = module.config.loginUserName
+
+  depends_on = [hcloud_server.g01]
+}
