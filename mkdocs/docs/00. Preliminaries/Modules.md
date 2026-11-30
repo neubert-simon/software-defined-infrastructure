@@ -234,3 +234,61 @@ It creates three local files to that end:
 3. `scp`wrapper<br>
    A wrapper script for _scp_ will be created in your `bin` directory.
    It uses the `known_hosts` file to avoid a host key verification failure.
+
+## CloudInit
+
+This module was created to allow merging of _cloud-init_ configurations.
+
+It utilizes the `cloudinit` data source by _HashiCorp_ to merge multiple configurations that should be run by _cloud-init_, which is defined in `providers.tf`:
+
+```terraform
+terraform {
+  required_providers {
+    cloudinit = {
+      source = "hashicorp/cloudinit"
+    }
+  }
+  required_version = ">= 1.5"
+}
+
+```
+
+To learn more, visit:
+
+- [HashiCorp - cloudinit Data Source](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config)
+
+Instantiating the module requires a list of contents in string format.
+This `configs` variable is defined in `variables.tf`:
+
+```terraform
+variable "configs" {
+  type = list(string)
+  description = "Ordered list of cloud-init configurations"
+}
+
+```
+
+The module dynamically combines the provided content into a valid _cloud-init_ config via the `cloudinit-config` data source:
+
+```terraform
+data "cloudinit_config" "configs" {
+  gzip          = false
+  base64_encode = false
+
+  dynamic "part" {
+    for_each = var.configs
+
+    content {
+      content  = part.value
+      merge_type   = "list(append)+dict(no_replace,recurse_list)"
+    }
+  }
+}
+```
+
+The module outputs the resulting _cloud-init_ config, as is defined in `output.tf`:
+```terraform
+output "user-data" {
+  value = data.cloudinit_config.configs.rendered
+}
+```
