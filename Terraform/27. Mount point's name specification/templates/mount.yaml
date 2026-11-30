@@ -1,3 +1,5 @@
+#cloud-config
+
 runcmd:
   - udevadm trigger -c add -s block -p ID_VENDOR=HC --verbose -p ID_MODEL=Volume
   - mkdir /${volumename}

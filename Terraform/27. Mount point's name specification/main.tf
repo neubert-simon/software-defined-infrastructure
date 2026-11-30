@@ -29,6 +29,23 @@ resource "local_file" "cloud-config" {
   depends_on = [module.ssh, local_file.mount-config]
 }
 
+module "cloud-init" {
+  source = "../Modules/CloudInit"
+  configs = [
+    module.ssh.ssh_config,
+    templatefile("templates/mount.yaml", {
+      device     = hcloud_volume.volume.linux_device
+      volumename = hcloud_volume.volume.name
+      format     = hcloud_volume.volume.format
+    })
+  ]
+}
+
+resource "local_file" "out" {
+  filename = "gen/out.yaml"
+  content = module.cloud-init.user-data
+}
+
 resource "hcloud_server" "g01" {
   name        = module.server.serverName_g01
   image       = module.server.serverImage
@@ -38,7 +55,8 @@ resource "hcloud_server" "g01" {
   firewall_ids = [module.firewall.firewallID]
   ssh_keys     = module.hetzner.authorizedKeys
 
-  user_data = local_file.cloud-config.content
+  user_data = module.cloud-init.user-data
+  #user_data = local_file.cloud-config.content
 
   depends_on = [module.hetzner, module.firewall, local_file.cloud-config]
 }
