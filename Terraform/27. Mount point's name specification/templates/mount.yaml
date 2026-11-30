@@ -10,4 +10,3 @@ power_state:
   delay: now
   timeout: 5
   condition: True
-# https://docs.cloud-init.io/en/latest/reference/modules.html#mod-cc-power-state-change
