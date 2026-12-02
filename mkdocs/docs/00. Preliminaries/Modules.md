@@ -256,6 +256,7 @@ terraform {
 To learn more, visit:
 
 - [HashiCorp - cloudinit Data Source](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config)
+- [cloud-init - Merging](https://docs.cloud-init.io/en/latest/reference/merging.html#)
 
 Instantiating the module requires a list of contents in string format.
 This `configs` variable is defined in `variables.tf`:

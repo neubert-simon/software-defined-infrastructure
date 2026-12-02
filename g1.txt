@@ -1,0 +1,5 @@
+key "g1.key" {
+        algorithm hmac-sha512;
+        secret "CCqKMFTsEqBShIVa6v2f+25H+clnub1kmRwpONrzs3LxqHS4CppakKFMms4yh9CXOR6piRunA8eTrgzclep8WA==";
+};
+

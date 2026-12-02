@@ -20,12 +20,6 @@ module "cloud-init" {
   ]
 }
 
-# Local file to validate the output, not used in actual server creation
-resource "local_file" "user-data" {
-  filename = "gen/out.yaml"
-  content = module.cloud-init.user-data
-}
-
 resource "hcloud_server" "g01" {
   name        = module.server.serverName_g01
   image       = module.server.serverImage

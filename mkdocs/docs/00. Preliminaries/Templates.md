@@ -1,4 +1,4 @@
-# Templates and Modules
+# Templates
 
 Templates can be found in the `Templates` directory:
 
@@ -35,8 +35,21 @@ To learn more, visit:
 
 The file `main.tf` contains the default server configuration, which uses the server attributes specified in
 `Modules/Conf`, the firewall created via `Modules/Firewall`, the SSH keys created via `Modules/Hetzner`, and the
-_cloud-init_ local
-file created via `Modules/SSH`:
+_cloud-init_ local file created via `Modules/SSH`.
+
+It instantiates the module `Modules/CloudInit` and prefills the `configs` variable with the SSH wrapper output, since a
+solidly configured SSH connection is useful for most servers:
+
+```terraform
+module "cloud-init" {
+  source = "../Modules/CloudInit"
+  configs = [
+    module.ssh.ssh_config
+  ]
+}
+```
+
+Add any additional _cloud-init_ configs above. They get passed to the default server:
 
 ```terraform
 # Set up the default server
@@ -49,7 +62,7 @@ resource "hcloud_server" "g01" {
   firewall_ids = [module.firewall.firewallID]
   ssh_keys = module.hetzner.authorizedKeys
 
-  user_data = local_file.user_data.content
+  user_data = module.cloud-init.user-data
 
   depends_on = [local_file.user_data]
 }

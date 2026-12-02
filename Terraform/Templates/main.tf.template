@@ -1,3 +1,10 @@
+module "cloud-init" {
+  source = "../Modules/CloudInit"
+  configs = [
+    module.ssh.ssh_config
+  ]
+}
+
 # Set up the default server
 resource "hcloud_server" "g01" {
   name         = module.server.serverName_g01
@@ -8,7 +15,7 @@ resource "hcloud_server" "g01" {
   firewall_ids = [module.firewall.firewallID]
   ssh_keys     = module.hetzner.authorizedKeys
 
-  user_data    = module.ssh.ssh_config
+  user_data    = module.cloud-init.user-data
 
   depends_on   = [module.server, module.hetzner, module.ssh, module.firewall]
 }
