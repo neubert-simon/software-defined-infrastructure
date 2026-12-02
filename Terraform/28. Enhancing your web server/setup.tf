@@ -40,7 +40,7 @@ module "firewall" {
 #SSH config
 module "ssh" {
   source = "../Modules/SSH"
-  moduleDir = abspath(path.module)
+  serverNames = [module.server.serverName_g01]
 }
 
 #SSH wrapper
@@ -48,10 +48,8 @@ module "ssh_wrapper" {
   source           = "../Modules/SshKnownHosts"
   moduleDir        = abspath(path.module)
   bin              = module.config.bin
-  user_private_key = module.config.pk
-  host_public_key  = module.ssh.host_public_key
-  server           = hcloud_server.g01.id
   user             = module.config.loginUserName
-
-  depends_on = [hcloud_server.g01]
+  user_private_key = module.config.pk
+  servers          = { (module.server.serverName_g01) = hcloud_server.g01.id }
+  host_keys        = module.ssh.host_public_keys
 }

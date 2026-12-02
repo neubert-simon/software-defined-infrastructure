@@ -1,11 +1,9 @@
 resource "local_file" "cloud-config" {
   filename = "gen/cloud-config.yaml"
   content = templatefile("templates/cloud-init.yaml", {
-    ssh   = module.ssh.ssh_config
+    ssh   = module.ssh.ssh_config[module.server.serverName_g01]
     mount = file("templates/mount.yaml")
   })
-
-  depends_on = [module.ssh]
 }
 
 resource "hcloud_server" "g01" {
@@ -18,8 +16,6 @@ resource "hcloud_server" "g01" {
   ssh_keys     = module.hetzner.authorizedKeys
 
   user_data = local_file.cloud-config.content
-
-  depends_on = [module.server, module.hetzner, module.firewall, local_file.cloud-config]
 }
 
 resource "hcloud_volume" "volume" {
@@ -28,6 +24,4 @@ resource "hcloud_volume" "volume" {
   server_id = hcloud_server.g01.id
   automount = true
   format    = "xfs"
-
-  depends_on = [hcloud_server.g01]
 }

@@ -1,6 +1,11 @@
-variable "server" {
-  description = "Server id"
-  type        = string
+variable "servers" {
+  description = "Set of all server IDs mapped by their names"
+  type        = map(string)
+}
+
+variable "host_keys" {
+  description = "Set of all host public keys mapped by server name"
+  type = map(string)
 }
 
 variable "user" {
@@ -13,11 +18,6 @@ variable "user_private_key" {
   type        = string
   sensitive   = true
   nullable    = true
-}
-
-variable "host_public_key" {
-  description = "Public key used by the host system"
-  type        = string
 }
 
 variable "moduleDir" {

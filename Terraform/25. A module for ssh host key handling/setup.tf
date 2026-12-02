@@ -34,11 +34,11 @@ module "hetzner" {
 # Firewall
 module "firewall" {
   source = "../Modules/Firewall"
-  rules = ["ssh"]
+  rules  = ["ssh"]
 }
 
 #SSH config
 module "ssh" {
-  source = "../Modules/SSH"
-  moduleDir = abspath(path.module)
+  source      = "../Modules/SSH"
+  serverNames = [module.server.serverName_g01]
 }
