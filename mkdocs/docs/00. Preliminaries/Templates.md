@@ -12,6 +12,10 @@ Templates can be found in the `Templates` directory:
     └── ...
 ```
 
+The templates in this directory contain the skeleton for single server creation.
+If you intend to create multiple servers at once, altering the template beyond switching around a few values is
+necessary.
+
 > If you elect not to use the [init.sh](Scripts.md#init-script-_initsh_) script when creating a new module for an
 > exercise, you need to manually copy the template files into the exercise directory and remove the `.template` suffix.
 
@@ -44,12 +48,13 @@ solidly configured SSH connection is useful for most servers:
 module "cloud-init" {
   source = "../Modules/CloudInit"
   configs = [
-    module.ssh.ssh_config
+    module.ssh.ssh_config[module.server.serverName_g01]
   ]
 }
 ```
 
-Add any additional _cloud-init_ configs above. They get passed to the default server:
+Add any additional _cloud-init_ configs above. They get passed to the default server, along with the default values
+defined in `Modules/Server`, and the firewall IDs :
 
 ```terraform
 # Set up the default server
@@ -63,10 +68,10 @@ resource "hcloud_server" "g01" {
   ssh_keys = module.hetzner.authorizedKeys
 
   user_data = module.cloud-init.user-data
-
-  depends_on = [local_file.user_data]
 }
 ```
+
+Don't forget to supply authorized keys in `Modules/Conf`!
 
 See [Modules](Modules.md) to learn more about the common modules.
 
@@ -76,8 +81,7 @@ The file `setup.tf` sets up the common configuration shared by most exercises.
 
 ### Providers
 
-The `hcloud` and `local` providers, since Hetzner is used in every exercise, and most exercises use
-cloud-init to configure SSH among other things.
+The `hcloud` and `local` providers, since Hetzner is used in every exercise.
 
 ```terraform
 
@@ -87,9 +91,6 @@ terraform {
     hcloud = {
       source = "hetznercloud/hcloud"
     }
-    local = {
-      source = "hashicorp/local"
-    }
   }
   required_version = ">= 1.5"
 }
@@ -98,7 +99,7 @@ terraform {
 
 ### Hetzner
 
-The API token is set up as well:
+The Hetzner API token is set up as well:
 
 ```terraform
 # Configure the Hetzner Cloud API token
@@ -133,26 +134,27 @@ module "hetzner" {
 ### Firewall
 
 The `Firewall` module is set up.
-There is a placeholder for the firewall rule names, which has to be replaced before the configuration will work:
+There is a placeholder for the firewall rule names, which enables SSH traffic:
 
 ```terraform
 # Firewall
 module "firewall" {
   source = "../Modules/Firewall"
-  rules = [ADD_FIREWALL_RULE_HERE]
+  rules = ["ssh"]
 }
 ```
 
 ### SSH
 
-The default SSH configuration is loaded. This generates the _cloud-init_ file provided by the `SSH` module, as well as
-the SSH wrapper scripts created via the `SshKnownHosts` module:
+The default SSH configuration is loaded. This generates the _cloud-init_ configuration provided by the `SSH` module, as
+well as
+the SSH wrapper scripts created via the `SshKnownHosts` module for the default server:
 
 ```terraform
 #SSH config
 module "ssh" {
   source = "../Modules/SSH"
-  moduleDir = abspath(path.module)
+  serverNames = [module.server.serverName_g01]
 }
 
 #SSH wrapper
@@ -160,11 +162,9 @@ module "ssh_wrapper" {
   source           = "../Modules/SshKnownHosts"
   moduleDir = abspath(path.module)
   bin              = module.config.bin
-  user_private_key = module.config.pk
-  host_public_key  = module.ssh.host_public_key
-  server           = hcloud_server.g01.id
   user             = module.config.loginUserName
-
-  depends_on = [hcloud_server.g01]
+  user_private_key = module.config.pk
+  servers = { (module.server.serverName_g01) = hcloud_server.g01.id }
+  host_keys        = module.ssh.host_public_keys
 }
 ```

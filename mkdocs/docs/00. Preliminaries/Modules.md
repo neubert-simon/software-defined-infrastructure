@@ -13,7 +13,8 @@ To learn more, visit:
 
 The file `config.tf` contains commonly used values, including SSH-keys of authorized users for the
 servers created when running the exercise solutions.
-Update `config.tf.template` with your desired values and rename it to `config.tf` **before running `terraform apply`**.
+Update `config.tf.template` with your desired values and rename it to `config.tf` **before running `terraform apply`**
+for any exercise.
 
 If you wish to add an SSH-key, it is sufficient to add it to the `authorizedKeys` output directive, it will be applied
 to all exercise solutions using it:
@@ -111,7 +112,7 @@ locals {
       description = "Allow SSH"
       direction   = "in"
       protocol    = "tcp"
-      port        = "2222"
+      port        = "22"
       source_ips = ["0.0.0.0/0", "::/0"]
     }
     ...
@@ -202,8 +203,9 @@ To learn more, visit:
 ## SSH
 
 This module was added as part of the solution
-for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md).
-It has been in use for most exercises following no. 25, therefore it will be explained here briefly.
+for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md),
+and subsequently adapted to work with a list of servers.
+It has been in use for most exercises following no. 25.
 
 The `SSH` module creates a _cloud-init_ configuration for the default SSH configuration with the following setup:
 
@@ -211,17 +213,17 @@ The `SSH` module creates a _cloud-init_ configuration for the default SSH config
 - Disable password authentication
 - Set up an authorized user with sudo privileges (default: `devops`)
 - Set up authorized keys for the aforementioned user
-- Create and pass an SSH key-pair the server will use (see [SshKnownHosts](#sshknownhosts))
+- Create and expose an SSH key-pair (to be used with [SshKnownHosts](#sshknownhosts))
 
 ## SshKnownHosts
 
 This module was added as part of the solution
 for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md).
-It has been in use for most exercises following no. 25, therefore it will be explained here briefly.
+It has been in use for most exercises following no. 25.
 
 The `SshKnownHosts` module creates wrappers for the SSH and SCP commands.
 
-It creates three local files to that end:
+It creates three local files per server:
 
 1. `known_hosts`<br>
    A _known_hosts_ file will be created in the `gen` directory of the calling module.
@@ -239,7 +241,8 @@ It creates three local files to that end:
 
 This module was created to allow merging of _cloud-init_ configurations.
 
-It utilizes the `cloudinit` data source by _HashiCorp_ to merge multiple configurations that should be run by _cloud-init_, which is defined in `providers.tf`:
+It utilizes the `cloudinit` data source by _HashiCorp_ to merge multiple configurations that should be run by
+_cloud-init_, which is defined in `providers.tf`:
 
 ```terraform
 terraform {
@@ -269,7 +272,8 @@ variable "configs" {
 
 ```
 
-The module dynamically combines the provided content into a valid _cloud-init_ config via the `cloudinit-config` data source:
+The module dynamically combines the provided content into a valid _cloud-init_ config via the `cloudinit-config` data
+source:
 
 ```terraform
 data "cloudinit_config" "configs" {
@@ -280,14 +284,15 @@ data "cloudinit_config" "configs" {
     for_each = var.configs
 
     content {
-      content  = part.value
-      merge_type   = "list(append)+dict(no_replace,recurse_list)"
+      content    = part.value
+      merge_type = "list(append)+dict(no_replace,recurse_list)"
     }
   }
 }
 ```
 
 The module outputs the resulting _cloud-init_ config, as is defined in `output.tf`:
+
 ```terraform
 output "user-data" {
   value = data.cloudinit_config.configs.rendered
