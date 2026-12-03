@@ -2,8 +2,8 @@
 set -e
 EX=$1
 
-if ! [[ $EX =~ ^[0-9]+$ && $EX -ge 19 && $EX -le 38 ]]; then
-  echo "Please provide the exercise number as a positional parameter to this script."
+if ! [[ $EX =~ ^[0-9]+$ && $EX -ge 20 && $EX -le 39 ]]; then
+  echo "Please provide the exercise number (20-39) as a positional parameter to this script."
   exit 1
 fi
 
