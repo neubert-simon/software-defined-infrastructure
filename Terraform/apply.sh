@@ -7,12 +7,12 @@ if ! [[ $EX =~ ^[0-9]+$ && $EX -ge 19 && $EX -le 38 ]]; then
   exit 1
 fi
 
+set -a
+source ./Templates/.env
+set +a
+
 cd "$(dirname "$0")"
 cd "${EX}. "* || exit 1
-
-set -a
-source ./.env
-set +a
 
 terraform init
 terraform apply -auto-approve
