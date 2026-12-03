@@ -10,9 +10,9 @@ locals {
 
     icmp = {
       description = "Allow ICMP"
-      direction = "in"
-      protocol  = "icmp"
-      source_ips = ["0.0.0.0/0", "::/0"]
+      direction   = "in"
+      protocol    = "icmp"
+      source_ips  = ["0.0.0.0/0", "::/0"]
     }
 
     http = {
