@@ -32,13 +32,11 @@ To follow the solutions provided, please ensure the following prerequisites are 
 - [Hetzner Signup](https://accounts.hetzner.com/signUp)
     - [Generating an API Token](https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/)
 
-## Quick Setup
+## Quick Start
 
-More details are available in the Preliminaries subsections, but here is a checklist to ensure you have set up
-everything correctly to run the provided solutions:
+More details are available in the Preliminaries subsections, but here is a checklist to ensure you meet the most minimal
+setup necessary to run the provided solutions:
 
 - Update `Modules/Conf/config.tf.template` and rename it to `config.tf`
-- Set the environment variables specified in Templates/.env.template
-    - Update Copy your `Templates/.env.template` and rename it to `.env`, and copy it into each exercise directory in
-      case you run the apply script
-    - Alternatively, source your environment variables yourself before running `terraform apply`
+- Update `Templates/.env.template` and rename it to `.env`
+- Run `./apply.sh` and provide the exercise number as an argument
