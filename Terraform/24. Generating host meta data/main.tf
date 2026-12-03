@@ -13,5 +13,4 @@ resource "hcloud_server" "g01" {
 module "metaData" {
   source     = "../Modules/HostMetaData"
   server     = hcloud_server.g01.id
-  depends_on = [hcloud_server.g01]
 }

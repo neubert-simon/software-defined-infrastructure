@@ -11,7 +11,6 @@ resource "local_file" "user_data" {
     devopsUsername       = module.config.loginUserName
     ssh_authorized_keys  = module.config.authorizedKeys
   })
-  depends_on = [tls_private_key.host]
 }
 
 resource "hcloud_server" "g01" {
@@ -23,8 +22,6 @@ resource "hcloud_server" "g01" {
   ssh_keys     = [for key in hcloud_ssh_key.sshKeys : key.id]
   firewall_ids = [module.firewall.firewallID]
   user_data    = local_file.user_data.content
-
-  depends_on   = [local_file.user_data]
 }
 #endregion
 
@@ -35,7 +32,6 @@ resource "local_file" "known_hosts" {
   )
   filename        = "${path.module}/gen/known_hosts"
   file_permission = "644"
-  depends_on      = [hcloud_server.g01]
 }
 
 resource "local_file" "ssh_script" {
@@ -46,7 +42,6 @@ resource "local_file" "ssh_script" {
   })
   filename        = "${module.config.bin}/ssh${hcloud_server.g01.name}"
   file_permission = "755"
-  depends_on      = [local_file.known_hosts]
 }
 
 resource "local_file" "scp_script" {
@@ -57,6 +52,5 @@ resource "local_file" "scp_script" {
   })
   filename        = "${module.config.bin}/scp${hcloud_server.g01.name}"
   file_permission = "755"
-  depends_on      = [local_file.known_hosts]
 }
 #endregion

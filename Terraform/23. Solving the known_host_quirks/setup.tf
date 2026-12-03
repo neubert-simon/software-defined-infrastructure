@@ -23,6 +23,12 @@ provider "hcloud" {
   token = var.hcloud_token
 }
 
+# Firewall
+module "firewall" {
+  source = "../Modules/Firewall"
+  rules  = ["ssh"]
+}
+
 # Load the common configuration
 module "config" {
   source = "../Modules/Conf"
