@@ -1,5 +1,8 @@
 #!/bin/bash
 set -e
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+
 EX=$1
 
 if ! [[ $EX =~ ^[0-9]+$ && $EX -ge 20 && $EX -le 39 ]]; then
@@ -17,4 +20,4 @@ cd "${EX}. "* || exit 1
 terraform init
 terraform apply -auto-approve
 
-echo "Don't forget to call terraform destroy!"
+echo "Don't forget to run ./destroy.sh or call terraform destroy!"
