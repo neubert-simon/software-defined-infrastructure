@@ -3,7 +3,7 @@ output "authorizedKeys" {
   type        = map(string)
 
   value = {
-    ADD YOUR SSH KEYS HERE
+    KEY_NAME = PUBLIC KEY AS STRING
   }
 }
 
