@@ -8,7 +8,7 @@ resource "hcloud_server" "g01" {
   firewall_ids = [module.firewall.firewallID]
   ssh_keys     = module.hetzner.authorizedKeys
 
-  user_data  = module.ssh.ssh_config[module.server.serverName_g01]
+  user_data  = module.ssh.ssh_config[0]
   depends_on = [module.server, module.hetzner, module.ssh, module.firewall]
 }
 
@@ -21,8 +21,10 @@ module "ssh_wrapper" {
   user             = module.config.loginUserName
   user_private_key = module.config.pk
 
-  host_keys = module.ssh.host_public_keys
   servers = tomap({
-    (module.server.serverName_g01) = hcloud_server.g01.id
+    (module.server.serverName_g01) = {
+      commonName = hcloud_server.g01.ipv4_address
+      publicKey  = module.ssh.host_public_keys[0]
+    }
   })
 }

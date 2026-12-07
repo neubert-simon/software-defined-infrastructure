@@ -40,5 +40,5 @@ module "firewall" {
 #SSH config
 module "ssh" {
   source      = "../Modules/SSH"
-  serverNames = [module.server.serverName_g01]
+  serverCount = 1
 }

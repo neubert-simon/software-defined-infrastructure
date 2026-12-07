@@ -1,11 +1,9 @@
 variable "servers" {
-  description = "Set of all server IDs mapped by their names"
-  type        = map(string)
-}
-
-variable "host_keys" {
-  description = "Set of all host public keys mapped by server name"
-  type = map(string)
+  description = "Common name (or IP) and public keys of server mapped to it's name"
+  type = map(object({
+    commonName = string
+    publicKey  = string
+  }))
 }
 
 variable "user" {

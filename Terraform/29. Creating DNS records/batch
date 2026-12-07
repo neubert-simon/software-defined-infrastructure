@@ -1,0 +1,4 @@
+server ns1.hdm-stuttgart.cloud
+update delete g1.sdi.hdm-stuttgart.cloud.
+update delete www.g1.sdi.hdm-stuttgart.cloud.
+send

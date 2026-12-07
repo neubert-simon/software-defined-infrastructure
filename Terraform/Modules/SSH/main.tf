@@ -1,6 +1,6 @@
 module "config" { source = "../Conf" }
 
 resource "tls_private_key" "hosts" {
-  for_each  = var.serverNames
+  count  = var.serverCount
   algorithm = "ED25519"
 }

@@ -4,14 +4,12 @@ resource "hcloud_volume" "volume" {
   automount = false
   format    = "xfs"
   location  = module.server.serverLocation
-
-  depends_on = [module.server]
 }
 
 module "cloud-init" {
   source = "../Modules/CloudInit"
   configs = [
-    module.ssh.ssh_config[module.server.serverName_g01],
+    module.ssh.ssh_config[0],
     templatefile("templates/mount.yaml", {
       device     = hcloud_volume.volume.linux_device
       volumename = hcloud_volume.volume.name
@@ -30,14 +28,10 @@ resource "hcloud_server" "g01" {
   ssh_keys     = module.hetzner.authorizedKeys
 
   user_data = module.cloud-init.user-data
-
-  depends_on = [module.hetzner, module.firewall, module.cloud-init]
 }
 
 resource "hcloud_volume_attachment" "g01" {
   server_id = hcloud_server.g01.id
   volume_id = hcloud_volume.volume.id
   automount = false
-
-  depends_on = [hcloud_server.g01, hcloud_volume.volume]
 }

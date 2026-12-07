@@ -1,8 +1,8 @@
 module "cloud-init" {
   source = "../Modules/CloudInit"
   configs = [
-    module.ssh.ssh_config[module.server.serverName_g01],
-    file("nginx.yaml")
+    module.ssh.ssh_config[0],
+    file("templates/nginx.yaml")
   ]
 }
 
@@ -17,6 +17,4 @@ resource "hcloud_server" "g01" {
   ssh_keys     = module.hetzner.authorizedKeys
 
   user_data = module.cloud-init.user-data
-
-  depends_on = [module.server, module.hetzner, module.ssh, module.firewall]
 }

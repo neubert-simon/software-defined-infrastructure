@@ -34,13 +34,13 @@ module "hetzner" {
 # Firewall
 module "firewall" {
   source = "../Modules/Firewall"
-  rules = ["ssh", "http", "https"]
+  rules  = ["ssh", "http", "https"]
 }
 
 #SSH config
 module "ssh" {
-  source = "../Modules/SSH"
-  serverNames = [module.server.serverName_g01]
+  source      = "../Modules/SSH"
+  serverCount = 1
 }
 
 #SSH wrapper
@@ -50,6 +50,10 @@ module "ssh_wrapper" {
   bin              = module.config.bin
   user             = module.config.loginUserName
   user_private_key = module.config.pk
-  servers          = { (module.server.serverName_g01) = hcloud_server.g01.id }
-  host_keys        = module.ssh.host_public_keys
+  servers = {
+    (module.server.serverName_g01) = {
+      publicKey  = module.ssh.host_public_keys[0]
+      commonName = hcloud_server.g01.ipv4_address
+    }
+  }
 }

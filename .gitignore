@@ -3,6 +3,7 @@
 
 # Local .terraform directories and files
 .terraform/
+*.tfvars
 
 # .tfstate files
 *.tfstate
