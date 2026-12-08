@@ -34,10 +34,19 @@ module "firewall" {
   rules = ["ssh"]
 }
 
+provider "dns" {
+  update {
+    server        = var.server
+    key_name      = var.keyName
+    key_algorithm = var.keyAlgorithm
+    key_secret    = var.dns_secret
+  }
+}
+
 #SSH config
 module "ssh" {
   source = "../Modules/SSH"
-  serverNames = [module.server.serverName_g01]
+  serverCount = 1
 }
 
 #SSH wrapper
@@ -47,6 +56,10 @@ module "ssh_wrapper" {
   bin              = module.config.bin
   user             = module.config.loginUserName
   user_private_key = module.config.pk
-  commonNames = { (module.server.serverName_g01) = hcloud_server.g01.ipv4_address }
-  host_keys        = module.ssh.host_public_keys
+  servers = {
+      (module.server.serverName_g01) = {
+        publicKey  = module.ssh.host_public_keys[0]
+        commonName = one(module.dns.common_names[hcloud_server.g01.ipv4_address])
+      }
+  }
 }

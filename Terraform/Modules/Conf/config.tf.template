@@ -22,3 +22,7 @@ output "bin" {
 output "pk" {
   value = "YOUR PRIVATE KEY FILE LOCATION HERE"
 }
+
+output "email" {
+	value = "YOUR E-MAIL (or a placeholder) HERE"
+}

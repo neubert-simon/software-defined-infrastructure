@@ -1,0 +1,22 @@
+#cloud-config
+
+${yamlencode({
+    write_files = [
+      {
+        path        = "/etc/ssl/certs/certificate.pem"
+        owner       = "root:root"
+        permissions = "0644"
+        content     = cert
+      },
+      {
+        path        = "/etc/ssl/private/private.pem"
+        owner       = "root:root"
+        permissions = "0600"
+        content     = priv
+      }
+    ]
+
+    runcmd = [
+      "nginx -t && systemctl restart nginx"
+    ]
+})}

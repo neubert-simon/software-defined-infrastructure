@@ -11,7 +11,7 @@ variable "a_records" {
 
 # Aliases (CNAME records)
 variable "cname_records" {
-  type = set(object({
+  type = list(object({
     aliases = set(string)
     zone    = string
     cname   = string

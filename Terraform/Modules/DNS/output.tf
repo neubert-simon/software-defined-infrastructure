@@ -5,7 +5,7 @@ output "common_names" {
         for record in dns_a_record_set.a_records : [
           for ip in record.addresses : {
             ip   = ip
-            name = trimsuffix("${record.name}.${record.zone}", ".")
+            name = record.name == null ? trimsuffix(record.zone, ".") : trimsuffix("${record.name}.${record.zone}", ".")
           }
         ]
       ]) : entry.ip => entry.name...

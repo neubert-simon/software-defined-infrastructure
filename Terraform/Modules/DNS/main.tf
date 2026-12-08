@@ -11,7 +11,7 @@ locals {
   cname_records = flatten([
     for record in var.cname_records : [
       for alias in record.aliases : {
-        alias = alias
+        alias = alias == null ? "" : alias
         zone  = record.zone
         cname = record.cname
         ttl   = record.ttl

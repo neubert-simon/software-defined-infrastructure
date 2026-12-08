@@ -1,0 +1,32 @@
+#cloud-config
+
+package_reboot_if_required: true
+package_update: true
+package_upgrade: true
+
+packages:
+  - nginx
+
+write_files:
+  - path: /etc/nginx/sites-available/default
+    defer: true
+    content: |
+      server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+      
+          listen 443 ssl default_server;
+          listen [::]:443 ssl default_server;
+      
+          ssl_certificate /etc/ssl/certs/certificate.pem;
+          ssl_certificate_key /etc/ssl/private/private.pem;
+      
+          root /var/www/html;
+      
+          index index.html index.htm index.nginx-debian.html;
+      
+          server_name _;
+          location / {
+              try_files $uri $uri/ =404;
+          }
+      }
