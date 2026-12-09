@@ -20,9 +20,11 @@ output "bin" {
 }
 
 output "pk" {
+  type = string
   value = "YOUR PRIVATE KEY FILE LOCATION HERE"
 }
 
 output "email" {
+    type = string
 	value = "YOUR E-MAIL (or a placeholder) HERE"
 }

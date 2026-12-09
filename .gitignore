@@ -44,3 +44,4 @@ venv/
 **/Conf/config.tf
 gen/
 Notes/
+00.Template/
