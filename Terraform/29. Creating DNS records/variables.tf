@@ -1,43 +1,42 @@
 # Provider
 variable "server" {
   type = string
-  description = "DNS server"
+  description = "The DNS server"
 }
 
 variable "keyName" {
   type = string
-  description = "Key name"
+  description = "The key name"
 }
 
 variable "keyAlgorithm" {
   type = string
-  description = "Key name"
+  description = "The key algorithm"
 }
-
 
 # User
 variable "dns_secret" {
   type = string
   sensitive = true
-  description = "DNS secret"
+  description = "Your DNS secret"
 }
 
 variable "serverIp" {
   type        = string
-  description = "The server IP"
+  description = "The server IP the common names should resolve to"
 }
 
 variable "dnsZone" {
   type        = string
-  description = "The server IP"
+  description = "The DNS zone apex"
 }
 
 variable "serverName" {
   type        = string
-  description = "The server name"
+  description = "The server name that will be used in the record"
 }
 
 variable "serverAliases" {
   type        = set(string)
-  description = "Set of server aliases"
+  description = "Set of server aliases that will be used to create CNAME records"
 }
