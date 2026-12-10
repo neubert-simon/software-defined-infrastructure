@@ -16,8 +16,13 @@ The templates in this directory contain the skeleton for single server creation.
 If you intend to create multiple servers at once, altering the template beyond switching around a few values is
 necessary.
 
+> Assume the _init.sh_ script was run to create all exercises. If anything was altered, the setup section of that
+> exercise's solution page will specify which steps were taken. Some template content might not be necessary for every
+> exercise, feel free to remove any superfluous code in those cases.
+
 > If you elect not to use the [init.sh](Scripts.md#init-script-_initsh_) script when creating a new module for an
-> exercise, you need to manually copy the template files into the exercise directory and remove the `.template` suffix.
+> exercise, you need to manually copy the template files into the exercise directory and remove the `.template` suffix
+> or create your own files.
 
 ## .env.template
 
@@ -46,10 +51,10 @@ solidly configured SSH connection is useful for most servers:
 
 ```terraform
 module "cloud-init" {
-  source = "../Modules/CloudInit"
-  configs = [
-    module.ssh.ssh_config[module.server.serverName_g01]
-  ]
+	source = "../Modules/CloudInit"
+	configs = [
+		module.ssh.ssh_config[module.server.serverName_g01]
+	]
 }
 ```
 
@@ -59,15 +64,15 @@ defined in `Modules/Server`, and the firewall IDs :
 ```terraform
 # Set up the default server
 resource "hcloud_server" "g01" {
-  name        = module.server.serverName_g01
-  image       = module.server.serverImage
-  server_type = module.server.serverType
-  location    = module.server.serverLocation
+	name        = module.server.serverName_g01
+	image       = module.server.serverImage
+	server_type = module.server.serverType
+	location    = module.server.serverLocation
 
-  firewall_ids = [module.firewall.firewallID]
-  ssh_keys = module.hetzner.authorizedKeys
+	firewall_ids = [module.firewall.firewallID]
+	ssh_keys = module.hetzner.authorizedKeys
 
-  user_data = module.cloud-init.user-data
+	user_data = module.cloud-init.user-data
 }
 ```
 
@@ -87,12 +92,12 @@ The `hcloud` and `local` providers, since Hetzner is used in every exercise.
 
 # Register the provider
 terraform {
-  required_providers {
-    hcloud = {
-      source = "hetznercloud/hcloud"
-    }
-  }
-  required_version = ">= 1.5"
+	required_providers {
+		hcloud = {
+			source = "hetznercloud/hcloud"
+		}
+	}
+	required_version = ">= 1.5"
 }
 
 ```
@@ -105,10 +110,10 @@ The Hetzner API token is set up as well:
 # Configure the Hetzner Cloud API token
 
 variable "hcloud_token" {
-  description = "Hetzner API token"
-  type        = string
-  nullable    = false
-  sensitive   = true
+	description = "Hetzner API token"
+	type        = string
+	nullable    = false
+	sensitive   = true
 }
 
 provider "hcloud" { token = var.hcloud_token }
@@ -126,8 +131,8 @@ module "config" { source = "../Modules/Conf" }
 module "server" { source = "../Modules/Server" }
 
 module "hetzner" {
-  source       = "../Modules/Hetzner"
-  hcloud_token = var.hcloud_token
+	source       = "../Modules/Hetzner"
+	hcloud_token = var.hcloud_token
 }
 ```
 
@@ -139,8 +144,8 @@ There is a placeholder for the firewall rule names, which enables SSH traffic:
 ```terraform
 # Firewall
 module "firewall" {
-  source = "../Modules/Firewall"
-  rules = ["ssh"]
+	source = "../Modules/Firewall"
+	rules = ["ssh"]
 }
 ```
 
@@ -153,18 +158,18 @@ the SSH wrapper scripts created via the `SshKnownHosts` module for the default s
 ```terraform
 #SSH config
 module "ssh" {
-  source = "../Modules/SSH"
-  serverNames = [module.server.serverName_g01]
+	source = "../Modules/SSH"
+	serverNames = [module.server.serverName_g01]
 }
 
 #SSH wrapper
 module "ssh_wrapper" {
-  source           = "../Modules/SshKnownHosts"
-  moduleDir = abspath(path.module)
-  bin              = module.config.bin
-  user             = module.config.loginUserName
-  user_private_key = module.config.pk
-  servers = { (module.server.serverName_g01) = hcloud_server.g01.id }
-  host_keys        = module.ssh.host_public_keys
+	source           = "../Modules/SshKnownHosts"
+	moduleDir = abspath(path.module)
+	bin              = module.config.bin
+	user             = module.config.loginUserName
+	user_private_key = module.config.pk
+	servers = { (module.server.serverName_g01) = hcloud_server.g01.id }
+	host_keys        = module.ssh.host_public_keys
 }
 ```

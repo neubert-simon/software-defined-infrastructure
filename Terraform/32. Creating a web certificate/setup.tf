@@ -6,7 +6,6 @@ terraform {
       version = "~> 2.23.2"
     }
   }
-  required_version = ">= 1.5"
 }
 
 # Load the common configuration
