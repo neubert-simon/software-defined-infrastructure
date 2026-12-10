@@ -4,15 +4,11 @@ terraform {
     hcloud = {
       source = "hetznercloud/hcloud"
     }
-    local = {
-      source = "hashicorp/local"
-    }
     acme = {
       source  = "vancluever/acme"
       version = "~> 2.23.2"
     }
   }
-  required_version = ">= 1.5"
 }
 
 # Configure the Hetzner Cloud API token
