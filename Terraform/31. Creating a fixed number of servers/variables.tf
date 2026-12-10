@@ -14,7 +14,6 @@ variable "keyAlgorithm" {
   description = "Key name"
 }
 
-
 # User
 variable "dns_secret" {
   type = string
@@ -40,14 +39,4 @@ variable "zone" {
 variable "ttl" {
   type = number
   description = "The TTL for the created DNS records"
-}
-
-variable "serverName" {
-  type        = string
-  description = "The server name"
-}
-
-variable "serverAliases" {
-  type        = set(string)
-  description = "Set of server aliases"
 }

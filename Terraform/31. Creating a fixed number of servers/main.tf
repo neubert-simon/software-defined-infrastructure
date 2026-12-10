@@ -8,7 +8,6 @@ module "cloud-init" {
   ]
 }
 
-# Set up the default server
 resource "hcloud_server" "servers" {
   count       = var.serverCount
   name        = "${var.serverBaseName}-${count.index + 1}"

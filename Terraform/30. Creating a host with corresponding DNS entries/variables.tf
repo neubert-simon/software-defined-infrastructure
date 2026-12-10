@@ -1,47 +1,37 @@
 # Provider
 variable "server" {
-  type = string
+  type        = string
   description = "DNS server"
 }
 
 variable "keyName" {
-  type = string
+  type        = string
   description = "Key name"
 }
 
 variable "keyAlgorithm" {
-  type = string
-  description = "Key name"
+  type        = string
+  description = "Key algorithm"
 }
 
 # User
 variable "dns_secret" {
-  type = string
-  sensitive = true
-  description = "DNS secret"
-}
-
-variable "serverIp" {
   type        = string
-  description = "The server IP"
+  sensitive   = true
+  description = "DNS secret"
 }
 
 variable "zone" {
   type        = string
-  description = "The server IP"
+  description = "The server apex name"
 }
 
 variable "ttl" {
-  type = number
+  type        = number
   description = "The TTL for the created DNS records"
 }
 
 variable "serverName" {
   type        = string
   description = "The server name"
-}
-
-variable "serverAliases" {
-  type        = set(string)
-  description = "Set of server aliases"
 }

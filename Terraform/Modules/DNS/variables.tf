@@ -6,7 +6,7 @@ variable "a_records" {
     addresses = list(string)
     ttl       = number
   }))
-  description = "A-record information mapped to their server name"
+  description = "A-record information mapped to a unique name. Pass the zone argument without a trailing dot!"
 }
 
 # Aliases (CNAME records)
@@ -17,5 +17,5 @@ variable "cname_records" {
     cname   = string
     ttl     = number
   }))
-  description = "Information for [multiple] CNAME-records mapped to their server name"
+  description = "Information for [multiple] CNAME-records mapped to their server name. Pass the zone argument without a trailing dot!"
 }
