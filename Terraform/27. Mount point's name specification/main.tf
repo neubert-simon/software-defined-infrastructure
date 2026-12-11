@@ -9,7 +9,7 @@ resource "hcloud_volume" "volume" {
 module "cloud-init" {
   source = "../Modules/CloudInit"
   configs = [
-    module.ssh.ssh_config[0],
+    module.ssh.ssh_config[module.server.serverName_g01],
     templatefile("templates/mount.yaml", {
       device     = hcloud_volume.volume.linux_device
       volumename = hcloud_volume.volume.name

@@ -5,7 +5,6 @@ terraform {
       source = "hetznercloud/hcloud"
     }
   }
-  required_version = ">= 1.5"
 }
 
 # Configure the Hetzner Cloud API token
@@ -37,7 +36,7 @@ module "firewall" {
 #SSH config
 module "ssh" {
   source      = "../Modules/SSH"
-  serverCount = 1
+  serverNames = toset([module.server.serverName_g01])
 }
 
 #SSH wrapper
@@ -49,7 +48,7 @@ module "ssh_wrapper" {
   user_private_key = module.config.pk
   servers = {
     (module.server.serverName_g01) = {
-      publicKey  = module.ssh.host_public_keys[0]
+      publicKey  = module.ssh.host_public_keys[module.server.serverName_g01]
       commonName = one(module.dns.common_names[hcloud_server.g01.ipv4_address])
     }
   }

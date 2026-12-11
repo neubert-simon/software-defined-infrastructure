@@ -1,15 +1,16 @@
 locals {
-  # Adding indices to avoid magic numbers when accessing module.ssh.ssh_config
+  # String constants
+  gateway  = "gateway"
+  internal = "internal"
+
   servers = {
     "gateway" = {
-      index        = 0
       ipAndNetmask = var.gatewayIP
-      commonName   = "gateway.${var.zone}"
+      commonName   = "${local.gateway}.${var.zone}"
     },
     "internal" = {
-      index        = 1
       ipAndNetmask = var.internalIP
-      commonName   = "internal.${var.zone}"
+      commonName   = "${local.internal}.${var.zone}"
     }
   }
 }
@@ -17,7 +18,7 @@ locals {
 module "cloud-init" {
   for_each = local.servers
   source   = "../Modules/CloudInit"
-  configs = [module.ssh.ssh_config[each.value.index],
+  configs = [module.ssh.ssh_config[each.key],
     templatefile("templates/hosts.yaml", {
       hosts = tomap({
         for name, server in local.servers :
@@ -55,7 +56,7 @@ resource "hcloud_primary_ip" "gatewayIP" {
 }
 
 resource "hcloud_server" "gateway" {
-  name        = "gateway"
+  name        = local.gateway
   image       = module.server.serverImage
   server_type = module.server.serverType
   location    = module.server.serverLocation
@@ -71,11 +72,11 @@ resource "hcloud_server" "gateway" {
     ip         = var.gatewayIP
   }
 
-  user_data = module.cloud-init["gateway"].user-data
+  user_data = module.cloud-init[local.gateway].user-data
 }
 
 resource "hcloud_server" "internal" {
-  name        = "internal"
+  name        = local.internal
   image       = module.server.serverImage
   server_type = module.server.serverType
   location    = module.server.serverLocation
@@ -92,7 +93,7 @@ resource "hcloud_server" "internal" {
     ip         = var.internalIP
   }
 
-  user_data = module.cloud-init["internal"].user-data
+  user_data = module.cloud-init[local.internal].user-data
 }
 
 module "dns" {
@@ -100,7 +101,7 @@ module "dns" {
   a_records = tomap({
     "gateway" = {
       zone      = var.zone
-      name      = "gateway"
+      name      = local.gateway
       addresses = [hcloud_server.gateway.ipv4_address]
       ttl       = var.ttl
     }

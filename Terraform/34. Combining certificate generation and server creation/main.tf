@@ -1,7 +1,7 @@
 module "cloud-init" {
   source = "../Modules/CloudInit"
   configs = [
-    module.ssh.ssh_config[0],
+    module.ssh.ssh_config[module.server.serverName_g01],
     file("templates/nginx.yaml"),
     local_file.certs.content
   ]

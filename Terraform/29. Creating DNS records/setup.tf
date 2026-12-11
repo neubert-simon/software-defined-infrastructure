@@ -5,5 +5,4 @@ terraform {
       source = "hashicorp/dns"
     }
   }
-  required_version = ">= 1.5"
 }

@@ -45,7 +45,7 @@ provider "dns" {
 #SSH config
 module "ssh" {
   source      = "../Modules/SSH"
-  serverCount = 2
+  serverNames = toset([local.gateway, local.internal])
 }
 
 #SSH wrapper
@@ -58,7 +58,7 @@ module "ssh_wrapper" {
   user_private_key = module.config.pk
   servers = {
     (hcloud_server.gateway.name) = {
-      publicKey  = module.ssh.host_public_keys[local.servers.gateway.index]
+      publicKey  = module.ssh.host_public_keys[local.gateway]
       commonName = one(module.dns.common_names[hcloud_server.gateway.ipv4_address])
     }
   }

@@ -1,7 +1,7 @@
 resource "local_file" "cloud-config" {
   filename = "gen/cloud-config.yaml"
   content = templatefile("templates/cloud-init.yaml", {
-    ssh   = module.ssh.ssh_config[0]
+    ssh   = module.ssh.ssh_config[module.server.serverName_g01]
     mount = file("templates/mount.yaml")
   })
 }

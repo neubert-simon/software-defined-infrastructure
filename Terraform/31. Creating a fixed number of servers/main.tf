@@ -3,7 +3,7 @@ module "cloud-init" {
   count  = var.serverCount
 
   configs = [
-    module.ssh.ssh_config[count.index],
+    module.ssh.ssh_config[tostring(count.index)], #TODO document this change to string
     file("templates/nginx.yaml")
   ]
 }

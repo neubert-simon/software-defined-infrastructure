@@ -5,7 +5,6 @@ terraform {
       source = "hetznercloud/hcloud"
     }
   }
-  required_version = ">= 1.5"
 }
 
 # Configure the Hetzner Cloud API token
@@ -47,7 +46,7 @@ module "firewall" {
 #SSH config
 module "ssh" {
   source      = "../Modules/SSH"
-  serverCount = var.serverCount
+  serverNames = [for num in range(var.serverCount) : tostring(num)]
 }
 
 #SSH wrapper
