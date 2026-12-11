@@ -59,7 +59,8 @@ module "ssh_wrapper" {
   servers = {
       (module.server.serverName_g01) = {
         publicKey  = module.ssh.host_public_keys[0]
-        commonName = one(module.dns.common_names[hcloud_server.g01.ipv4_address])
+        commonName = hcloud_server.g01.ipv4_address
+        # one(module.dns.common_names[hcloud_server.gateway.ipv4_address])
       }
   }
 }

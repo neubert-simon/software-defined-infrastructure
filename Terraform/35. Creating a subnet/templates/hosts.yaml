@@ -1,0 +1,13 @@
+#cloud-config
+
+${yamlencode({
+    manage_etc_hosts = true
+    write_files = [
+    {
+      path        = "/etc/cloud/templates/hosts.debian.tmpl"
+      append      = true
+      permissions = "0644"
+      content     = "${join("\n", [for ip, name in hosts : "${ip} ${name}"])}\n"
+    }
+  ]
+})}
