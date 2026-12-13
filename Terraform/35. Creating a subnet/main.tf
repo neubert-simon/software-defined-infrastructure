@@ -5,11 +5,11 @@ locals {
 
   servers = {
     "gateway" = {
-      ipAndNetmask = var.gatewayIP
+      ip = var.gatewayIP
       commonName   = "${local.gateway}.${var.zone}"
     },
     "internal" = {
-      ipAndNetmask = var.internalIP
+      ip = var.internalIP
       commonName   = "${local.internal}.${var.zone}"
     }
   }
@@ -22,7 +22,7 @@ module "cloud-init" {
     templatefile("templates/hosts.yaml", {
       hosts = tomap({
         for name, server in local.servers :
-        server.ipAndNetmask => server.commonName
+        server.ip => server.commonName
         if name != each.key
       })
     })
@@ -49,12 +49,6 @@ resource "hcloud_network_route" "gateway" {
 }
 
 # Servers
-resource "hcloud_primary_ip" "gatewayIP" {
-  name     = "gatwewayIP"
-  type     = "ipv4"
-  location = module.server.serverLocation
-}
-
 resource "hcloud_server" "gateway" {
   name        = local.gateway
   image       = module.server.serverImage
@@ -64,9 +58,6 @@ resource "hcloud_server" "gateway" {
   firewall_ids = [module.firewall.firewallID]
   ssh_keys     = module.hetzner.authorizedKeys
 
-  public_net {
-    ipv4 = hcloud_primary_ip.gatewayIP.id
-  }
   network {
     network_id = hcloud_network.privateNet.id
     ip         = var.gatewayIP
