@@ -27,6 +27,16 @@ module "config" {
   source = "../Modules/Conf"
 }
 
+module "server" {
+  source = "../Modules/Server"
+}
+
+# Firewall
+module "firewall" {
+  source = "../Modules/Firewall"
+  rules = [ "ssh", "http" ]
+}
+
 resource "hcloud_ssh_key" "sshKeys" {
   for_each   = module.config.authorizedKeys
   name       = each.key

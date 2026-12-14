@@ -1,6 +1,4 @@
 #region Server
-module "server" { source = "../Modules/Server" }
-
 resource "tls_private_key" "host" { algorithm = "ED25519" }
 
 resource "local_file" "user_data" {
@@ -9,7 +7,7 @@ resource "local_file" "user_data" {
     host_ed25519_private = tls_private_key.host.private_key_openssh
     host_ed25519_public  = tls_private_key.host.public_key_openssh
     devopsUsername       = module.config.loginUserName
-    ssh_authorized_keys  = module.config.authorizedKeys
+    ssh_authorized_keys  = values(module.config.authorizedKeys)
   })
 }
 

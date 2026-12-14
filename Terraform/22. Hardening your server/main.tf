@@ -1,12 +1,3 @@
-module "server" {
-  source = "../Modules/Server"
-}
-
-module "firewall" {
-  source = "../Modules/Firewall"
-  rules  = ["ssh", "http"]
-}
-
 # Set up the server
 resource "hcloud_server" "g01" {
   name        = module.server.serverName_g01
