@@ -1,33 +1,33 @@
 # Provider
 variable "server" {
-  type = string
+  type        = string
   description = "DNS server"
 }
 
 variable "keyName" {
-  type = string
+  type        = string
   description = "Key name"
 }
 
 variable "keyAlgorithm" {
-  type = string
+  type        = string
   description = "Key name"
 }
 
 # User
 variable "dns_secret" {
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
   description = "DNS secret"
 }
 
 variable "serverCount" {
-  type = number
+  type        = number
   description = "Number of servers that should be created"
 }
 
 variable "serverBaseName" {
-  type = string
+  type        = string
   description = "Base name of the server instances"
 }
 
@@ -37,6 +37,6 @@ variable "zone" {
 }
 
 variable "ttl" {
-  type = number
+  type        = number
   description = "The TTL for the created DNS records"
 }
