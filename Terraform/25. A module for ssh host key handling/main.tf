@@ -1,3 +1,9 @@
+#SSH config
+module "ssh" {
+  source      = "../Modules/SSH"
+  serverNames = toset([module.server.serverName_g01])
+}
+
 # Set up the default server
 resource "hcloud_server" "g01" {
   name        = module.server.serverName_g01

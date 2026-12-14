@@ -8,5 +8,4 @@ terraform {
       source = "hashicorp/local"
     }
   }
-  required_version = ">= 1.5"
 }

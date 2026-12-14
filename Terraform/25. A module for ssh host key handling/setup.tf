@@ -36,9 +36,3 @@ module "firewall" {
   source = "../Modules/Firewall"
   rules  = ["ssh"]
 }
-
-#SSH config
-module "ssh" {
-  source      = "../Modules/SSH"
-  serverNames = toset([module.server.serverName_g01])
-}
