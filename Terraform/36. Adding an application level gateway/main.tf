@@ -22,7 +22,7 @@ locals {
 module "cloud-init" {
   for_each = local.servers
   source   = "../Modules/CloudInit"
-  configs = compact([
+  configs = [
     module.ssh.ssh_config[each.key],
     templatefile("templates/hosts.yaml", {
       hosts = tomap({
@@ -31,7 +31,7 @@ module "cloud-init" {
       })
     }),
     each.value.template
-  ])
+  ]
 }
 
 # Network
@@ -71,14 +71,9 @@ resource "hcloud_server" "gateway" {
   user_data = module.cloud-init[local.gateway].user-data
 }
 
-resource "local_file" "waitForProxy" {
-  filename = "gen/waitForProxy.sh"
-  content = templatefile("templates/waitForProxy.sh", {
-    interface = var.gatewayIP
-  })
-}
+resource "terraform_data" "waitForProxy" {
+  triggers_replace = hcloud_server.gateway.id
 
-resource "null_resource" "waitForProxy" {
   connection {
     type     = "ssh"
     user     = "devops"
@@ -87,7 +82,7 @@ resource "null_resource" "waitForProxy" {
     host     = hcloud_server.gateway.ipv4_address
   }
   provisioner "remote-exec" {
-    script = local_file.waitForProxy.filename
+    inline = ["cloud-init status --wait"]
   }
 }
 
@@ -110,7 +105,7 @@ resource "hcloud_server" "internal" {
   }
 
   user_data = module.cloud-init[local.internal].user-data
-  depends_on = [null_resource.waitForProxy]
+  depends_on = [terraform_data.waitForProxy]
 }
 
 module "dns" {

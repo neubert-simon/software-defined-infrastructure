@@ -11,6 +11,3 @@ write_files:
 
 packages:
   - plocate
-
-runcmd:
-  - apt update && apt upgrade
