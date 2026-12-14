@@ -1,0 +1,16 @@
+#cloud-config
+
+package_reboot_if_required: true
+package_update: true
+package_upgrade: true
+
+write_files:
+  - path: /etc/apt/apt.conf.d/99proxy
+    append: true
+    content: 'Acquire::http { Proxy "http://${gatewayIP}:3142"; }'
+
+packages:
+  - plocate
+
+runcmd:
+  - apt update && apt upgrade
