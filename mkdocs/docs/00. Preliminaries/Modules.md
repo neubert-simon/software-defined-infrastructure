@@ -295,3 +295,9 @@ output "user-data" {
   value = data.cloudinit_config.configs.rendered
 }
 ```
+
+## DNS
+
+This module was created to outsource common DNS record creation logic as part of [solution 30](../30.%20Creating%20a%20host%20with%20corresponding%20DNS%20entries/1.%20Solution.md#dns-module).
+
+It creates `A` and `CNAME` records based on provided input and outputs all A-record common names mapped to their respective IP.
