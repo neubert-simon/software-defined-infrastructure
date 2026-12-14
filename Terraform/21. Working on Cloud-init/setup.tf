@@ -8,7 +8,6 @@ terraform {
       source = "hashicorp/local"
     }
   }
-  required_version = ">= 1.5"
 }
 
 # Configure the Hetzner Cloud API token
@@ -37,5 +36,5 @@ resource "hcloud_ssh_key" "sshKeys" {
 
 module "firewall" {
   source = "../Modules/Firewall"
-  rules = ["ssh", "icmp", "http"]
+  rules = [ "ssh", "icmp", "http" ]
 }
