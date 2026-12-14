@@ -30,7 +30,7 @@ module "hetzner" {
 # Firewall
 module "firewall" {
   source = "../Modules/Firewall"
-  rules  = ["ssh"]
+  rules  = ["ssh", "icmp"]
 }
 
 provider "dns" {
