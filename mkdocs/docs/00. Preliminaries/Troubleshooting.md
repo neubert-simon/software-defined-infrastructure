@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This section chronicles common issues encountered while working on the submissions that are too general to explain in any given solution.
+This section chronicles common issues encountered while working on the submissions that are too general to explain every time in any given solution.
 
 ## Server Type
 Every exercise solution that requires server creation uses the cheapest Hetzner server type `cx23`.

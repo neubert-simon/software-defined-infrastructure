@@ -8,7 +8,6 @@ terraform {
       source = "hashicorp/local"
     }
   }
-  required_version = ">= 1.5"
 }
 
 provider "hcloud" { token = var.hcloud_token }

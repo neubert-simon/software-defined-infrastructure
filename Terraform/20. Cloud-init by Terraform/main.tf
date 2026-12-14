@@ -5,7 +5,6 @@ terraform {
       source = "hetznercloud/hcloud"
     }
   }
-  required_version = ">= 0.13"
 }
 
 # Configure the Hetzner Cloud API token
@@ -15,11 +14,11 @@ provider "hcloud" {
 
 # Create the server
 resource "hcloud_server" "g01" {
-  name         = "g01"
-  image        = var.serverImage
-  server_type  = var.serverType
-  location     = "nbg1"
+  name        = var.serverName
+  image       = var.serverImage
+  server_type = var.serverType
+  location    = var.serverLocation
 
   # Post server creation init script
-  user_data    = file("cloud-init.yaml")
+  user_data = file("cloud-init.yaml")
 }

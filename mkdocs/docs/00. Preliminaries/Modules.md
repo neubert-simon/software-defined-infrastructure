@@ -1,9 +1,8 @@
 # Modules
 
-This section will detail all common modules not specifically created for any one task.
+This section details all common modules not specifically created for any one task.
 Different modules have been created in the `Modules` directory, which instantiate resources, generate files and provide
-_outputs_ that are used throughout the
-project.
+_outputs_ that are used throughout the project.
 To learn more, visit:
 
 - [HashiCorp - Modules](https://developer.hashicorp.com/terraform/language/modules)
@@ -16,14 +15,16 @@ servers created when running the exercise solutions.
 Update `config.tf.template` with your desired values and rename it to `config.tf` **before running `terraform apply`**
 for any exercise.
 
-If you wish to add an SSH-key, it is sufficient to add it to the `authorizedKeys` output directive, it will be applied
-to all exercise solutions using it:
+If you wish to add an SSH-key, it is sufficient to add it to the `authorizedKeys` output directive.
+It will be applied to all exercise solutions using it:
 
 ```terraform
 output "authorizedKeys" {
   description = "List of authorized users' public ssh keys"
   type = map(string)
-  value = { ADD YOUR SSH KEYS HERE }
+  value = {
+    KEY_NAME = PUBLIC KEY AS STRING
+  }
 }
 ```
 
@@ -41,9 +42,8 @@ output "loginUserName" {
 }
 ```
 
-To execute generated shell script from any location on your file system, the exercises create them in a user specified
-directory.
-You may supply a `bin` directory, or any directory on your `$PATH`:
+To execute generated shell scripts from any location on your file system, the exercises create them in a user specified
+directory. You may supply a `bin` directory, or any directory on your `$PATH`:
 
 ```terraform
 output "bin" {
@@ -56,8 +56,7 @@ bin DIRECTORY OR ANY DIRECTORY ON YOUR PATH HERE (ensure terraform can write to 
 
 **Note**:
 > If you wish to chose a location for the scripts that isn't known to your machine via `$PATH`, take care to invoke the
-> scripts like you
-> would any regular shell script (`./`).
+> scripts like you would any regular shell script (`./`).
 
 To learn more, visit;
 
@@ -74,7 +73,7 @@ resource "hcloud_firewall" "firewall" {
 
   dynamic "rule" {
     for_each = {
-      for name in var.rules : name => local.firewall_rules[name]
+      for name in var.rules : name => local.firewall_rules[ name ]
     }
     content {
       description = rule.value.description
@@ -98,9 +97,8 @@ The rule names are passed in as variables (declared in `variables.tf`) when the 
 ```terraform
 variable "rules" {
   description = "List of names of the firewall rules to apply"
-  type = list(string)
+  type = set(string)
 }
-
 ```
 
 One example of a common firewall rule (_SSH-Traffic via Port 22_) inside `rules.tf`:
@@ -113,7 +111,7 @@ locals {
       direction   = "in"
       protocol    = "tcp"
       port        = "22"
-      source_ips = ["0.0.0.0/0", "::/0"]
+      source_ips = [ "0.0.0.0/0", "::/0" ]
     }
     ...
 ```
@@ -122,17 +120,8 @@ To learn more about locals, visit:
 
 - [HashiCorp - Locals](https://developer.hashicorp.com/terraform/language/values/locals)
 
-These rules are accessible via the modules respective `output` directive:
-
-```terraform
-output "firewall_rules" {
-  description = "Reusable firewall rule definitions"
-  value       = local.firewall_rules
-}
-```
-
-The firewall resource that gets created upon module instantiation is accessible via its ID through the respective
-`output` directive too:
+The firewall resource that gets created upon module instantiation is accessible via its ID through the `output`
+directive:
 
 ```terraform
 output "firewallID" {
@@ -140,18 +129,17 @@ output "firewallID" {
   type        = string
   value       = hcloud_firewall.firewall.id
 }
-
 ```
 
 ## Hetzner
 
 Most exercises utilize cloud init to configure SSH (see [Templates -
 _cloud-init_ for SSH](./Templates.md#_cloud-init_-for-ssh)).
-Since Hetzner doesn't know that root login via password will be disabled this way, the service generates an E-Mail with
-the root password if no SSH keys are provided.
 
-This module creates an SSH key resource that can be added to the server to prevent the E-Mail, even though it they will
-not be used directly to log in as `root` in most circumstances.
+The Hetzner service generates an E-Mail with the root password if no SSH keys are provided.
+It doesn't provide a mechanism that allows conveying that root login via password will be disabled through _cloud-init_.
+For that reason this module creates an SSH key resource that can be added to the server to prevent the E-Mail, even
+though it isn't used to log in as `root` in most circumstances
 
 ```terraform
 resource "hcloud_ssh_key" "sshKeys" {
@@ -166,7 +154,7 @@ Access the key IDs via the `output` directive below:
 ```terraform
 output "authorizedKeys" {
   description = "List of authorized key IDs"
-  value       = [for key in hcloud_ssh_key.sshKeys : key.id]
+  value       = [ for key in hcloud_ssh_key.sshKeys : key.id ]
 }
 ```
 
@@ -184,9 +172,7 @@ resource "hcloud_server" "g01" {
 }
 ```
 
-Below is an example of such an `output` directive.
-If the cheapest server type is unavailable, you can change the server type in this module to apply the change to all
-solutions simultaneously:
+Below is an example of such an `output` directive:
 
 ```terraform
 output "serverType" {
@@ -196,7 +182,21 @@ output "serverType" {
 
 ```
 
-To learn more, visit:
+The choice was made to reference these exposed values beyond exercise 20 rather than letting the user provide the
+parameters in each exercise through variables.
+This was done for the following reasons:
+
+- **Less cluttered _variables.tf_ files**<br>
+  Server creation is done with the same parameters in the majority of exercise solutions.
+  Having these variables present in every solution separately doesn't demonstrate a new solution approach.
+- **Avoid the need to create a `config.auto.tfvars` file each time**<br>
+  The user won't have to create an auto-configuration file every time they wish to verify a solution.
+- **Centralized management**<br>
+  Any changes to the default server configuration can be made in one place and still apply to all solutions.
+  If a certain server type for example were unavailable, it is more practical to change the type for all solutions
+  instead of having to manually alter each configuration.
+
+To read more about server configuration, visit:
 
 - [Terraform Registry - hcloud_server](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/server.html)
 
@@ -251,9 +251,7 @@ terraform {
       source = "hashicorp/cloudinit"
     }
   }
-  required_version = ">= 1.5"
 }
-
 ```
 
 To learn more, visit:
@@ -261,15 +259,14 @@ To learn more, visit:
 - [HashiCorp - cloudinit Data Source](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config)
 - [cloud-init - Merging](https://docs.cloud-init.io/en/latest/reference/merging.html#)
 
-Instantiating the module requires a list of contents in string format.
-This `configs` variable is defined in `variables.tf`:
+Instantiating the module requires a list of string.
+The `configs` variable is defined in `variables.tf`:
 
 ```terraform
 variable "configs" {
   type = list(string)
   description = "Ordered list of cloud-init configurations"
 }
-
 ```
 
 The module dynamically combines the provided content into a valid _cloud-init_ config via the `cloudinit-config` data

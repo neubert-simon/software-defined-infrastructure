@@ -4,5 +4,4 @@ terraform {
       source = "hashicorp/cloudinit"
     }
   }
-  required_version = ">= 1.5"
 }
