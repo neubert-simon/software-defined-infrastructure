@@ -27,12 +27,16 @@ without adjustments (e.g. differences in file path semantics, etc.).
 
 To follow the solutions provided, please ensure the following prerequisites are met:
 
+### General
 - [Generating SSH Key-Pair](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)
-- [Install Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
 - [Hetzner Signup](https://accounts.hetzner.com/signUp)
     - [Generating an API Token](https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/)
 
-## Quick Start
+### Terraform
+
+- [Install Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
+
+#### Quick Start
 
 More details are available in the Preliminaries subsections, but here is a checklist to ensure you meet the most minimal
 setup necessary to run the provided solutions:
@@ -40,3 +44,9 @@ setup necessary to run the provided solutions:
 - Update `Modules/Conf/config.tf.template` and rename it to `config.tf`
 - Update `Templates/.env.template` and rename it to `.env`
 - Run `./apply.sh` and provide the exercise number as an argument
+
+### Pulumi
+
+- [Install Pulumi](https://www.pulumi.com/docs/install)
+
+@@@TODO expand
