@@ -6,3 +6,12 @@ package_upgrade: true
 
 packages:
   - apt-cacher-ng
+
+write_files:
+  - path: /etc/apt-cacher-ng/99-local.conf
+    permissions: '0644'
+    defer: true
+    content: "BindAddress: ${gatewayIP}"
+
+runcmd:
+  - systemctl restart apt-cacher-ng

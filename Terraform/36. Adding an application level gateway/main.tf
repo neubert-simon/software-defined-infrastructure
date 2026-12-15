@@ -7,7 +7,9 @@ locals {
     "gateway" = {
       ip         = var.gatewayIP
       commonName = "${local.gateway}.${var.zone}"
-      template = file("templates/apt-cache.yaml")
+      template = templatefile("templates/apt-cache.yaml", {
+        gatewayIP = var.gatewayIP
+      })
     },
     "internal" = {
       ip         = var.internalIP
