@@ -12,7 +12,9 @@
     <packaging>pom</packaging>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.source>26</maven.compiler.source>
+        <maven.compiler.target>26</maven.compiler.target>
+        <maven.compiler.release>26</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -20,6 +22,7 @@
         <module>Components</module>
         <module>37. Hello server creation</module>
         <module>38. ssh keys and cloud-init script</module>
+        <module>39. A set of servers</module>
     </modules>
 
 </project>

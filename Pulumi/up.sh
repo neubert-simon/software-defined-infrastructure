@@ -10,18 +10,26 @@ if ! [[ $EX =~ ^[0-9]+$ && $EX -ge 37 && $EX -le 39 ]]; then
   exit 1
 fi
 
+if [[ ! -d "./Components/sdks/dns" ]]; then
+  cd "Components"
+  pulumi package add terraform-provider hashicorp/dns
+  cd -
+fi
+
 set -a
 source ./Templates/.env
 set +a
 
-mvn install -pl Components -am
+mvn clean install -pl Components -am
 
 cd "${EX}. "* || exit 1
 
 pulumi install
 pulumi stack select dev --create --secrets-provider passphrase
-pulumi config set-all --secret hcloud:token="$HCLOUD_TOKEN"
-
+pulumi config set-all \
+  --secret hcloud:token="$HCLOUD_TOKEN" \
+  --secret DNS_SECRET="$DNS_SECRET" \
+  --plaintext AUTHORIZED_KEY_FILE="$AUTHORIZED_KEY_FILE"
 pulumi up -y
 
 echo "Don't forget to run ./destroy.sh or call pulumi destroy!"

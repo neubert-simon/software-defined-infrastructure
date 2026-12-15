@@ -38,6 +38,8 @@ fi
 # Run pulumi destroy in matching directories
 for directory in "${directories[@]}"; do
     cd "$directory"
-    pulumi destroy -y --remove
+    if compgen -G "./Pulumi.*.yaml" > /dev/null; then
+      pulumi destroy -y --remove
+    fi
     cd -
 done

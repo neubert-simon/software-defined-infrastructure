@@ -1,0 +1,9 @@
+name: components
+runtime: java
+description: Reusable Pulumi components.
+packages:
+  dns:
+    source: terraform-provider
+    version: 1.5.1
+    parameters:
+      - hashicorp/dns
