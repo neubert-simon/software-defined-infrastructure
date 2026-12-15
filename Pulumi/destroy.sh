@@ -38,7 +38,6 @@ fi
 # Run pulumi destroy in matching directories
 for directory in "${directories[@]}"; do
     cd "$directory"
-    pulumi config set --secret hcloud:token "$HCLOUD_TOKEN"
     pulumi destroy -y --remove
     cd -
 done

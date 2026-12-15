@@ -19,6 +19,8 @@
     <modules>
         <module>Components</module>
         <module>37. Hello server creation</module>
+        <module>38. ssh keys and cloud-init script</module>
+        <module>38. ssh keys and cloud-init script</module>
     </modules>
 
 </project>

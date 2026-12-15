@@ -18,11 +18,9 @@ mvn install -pl Components -am
 
 cd "${EX}. "* || exit 1
 
-if [ ! -f "./$EX/Pulumi.dev.yaml" ]; then
-    pulumi stack init dev --secrets-provider passphrase
-fi
-
-pulumi config set --secret hcloud:token "$HCLOUD_TOKEN"
+pulumi install
+pulumi stack select dev --create --secrets-provider passphrase
+pulumi config set-all --secret hcloud:token="$HCLOUD_TOKEN"
 
 pulumi up -y
 

@@ -1,0 +1,7 @@
+name: sshKeysAndCloudInitScript
+description: 38. ssh keys and cloud-init script
+runtime: java
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: java
