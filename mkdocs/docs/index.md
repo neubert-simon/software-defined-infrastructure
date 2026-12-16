@@ -52,7 +52,7 @@ setup necessary to run the provided solutions:
 ### Pulumi
 
 - [Install Pulumi](https://www.pulumi.com/docs/install)
-- [Install Java](https://www.oracle.com/ae/java/technologies/downloads/)
+- [Install Java JDK 25.0.5.1 or higher](https://www.oracle.com/ae/java/technologies/downloads/#java27)
 - Update `Templates/.env.template` and rename it to `.env`
 
 #### Quick Start

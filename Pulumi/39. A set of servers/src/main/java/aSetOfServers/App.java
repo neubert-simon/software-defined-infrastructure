@@ -1,93 +1,81 @@
 package aSetOfServers;
 
+import cloudInit.CloudConfigFactory;
 import com.pulumi.Context;
 import com.pulumi.Pulumi;
-import com.pulumi.dns.ARecordSet;
-import com.pulumi.dns.ARecordSetArgs;
-import com.pulumi.dns.Provider;
-import com.pulumi.dns.ProviderArgs;
-import com.pulumi.dns.inputs.ProviderUpdateArgs;
 import com.pulumi.hcloud.Firewall;
 import com.pulumi.hcloud.FirewallArgs;
+import com.pulumi.hcloud.PrimaryIp;
 import com.pulumi.hcloud.Server;
-import com.pulumi.hcloud.ServerArgs;
-import com.pulumi.hcloud.inputs.FirewallRuleArgs;
-import com.pulumi.resources.CustomResourceOptions;
+import com.pulumi.hcloud.inputs.ServerPublicNetArgs;
+import dns.ARecordFactory;
+import firewall.FirewallRuleFactory;
+import lombok.SneakyThrows;
+import server.DefaultServerConfig;
+import server.PrimaryIpFactory;
 
-import java.util.HashMap;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import static firewall.DefaultFirewallRule.*;
 
 public class App {
 
-    private static final String[] servers = {"www", "cloud"};
+    private static final String[] servers = {"www", "cloud"}; // Make set
 
     public static void main(String[] args) {
         Pulumi.run(App::stack);
     }
 
+    @SneakyThrows(IOException.class)
     public static void stack(Context ctx) {
-        //region Firewall
-        var firewall = new Firewall("firewall", FirewallArgs.builder()
-                .name("SSH/ICMP/HTTP")
-                .rules(FirewallRuleArgs.builder()
-                                .direction("in")
-                                .protocol("icmp")
-                                .sourceIps("0.0.0.0/0", "::/0")
-                                .build(),
-                        FirewallRuleArgs.builder()
-                                .direction("in")
-                                .protocol("tcp")
-                                .port("22")
-                                .sourceIps("0.0.0.0/0", "::/0")
-                                .build()
-                        ,
-                        FirewallRuleArgs.builder()
-                                .direction("in")
-                                .protocol("tcp")
-                                .port("80")
-                                .sourceIps("0.0.0.0/0", "::/0")
-                                .build()
-                )
+        // Setup
+        Firewall firewall = new Firewall("firewall", FirewallArgs.builder()
+                .rules(FirewallRuleFactory.createDefaultFirewallRules(Set.of(SSH, ICMP, HTTP)))
                 .build());
-        //endregion
 
-        Map<String, Server> serverInstances = new HashMap<>();
+        List<ServerParameters> serverParameters = new ArrayList<>();
 
         for (String server : servers) {
-            serverInstances.put(server, new Server(server,
-                    ServerArgs.builder()
-                            .name(server)
-                            .image("debian-13")
-                            .serverType("cx23")
-                            .location("nbg1")
-                            .firewallIds(firewall.id().applyValue(id -> List.of(Integer.parseInt(id))))
-                            .build()
-            ));
+            PrimaryIp ip = PrimaryIpFactory.createPrimaryIp(server);
+
+            String cloudConfig = "";
+            try (InputStream in = App.class.getResourceAsStream("/cloud-config.yaml")) {
+                cloudConfig = CloudConfigFactory.getCloudConfigFromClasspath(
+                        in,
+                        Map.of("${commonName}", server + ".g1.sdi.hdm-stuttgart.cloud")
+                );
+            }
+
+            serverParameters.add(new ServerParameters(server, ip.id().applyValue(Integer::parseInt), cloudConfig));
         }
 
-        //region DNS
-        var dnsProvider = new Provider("dnsProvider", ProviderArgs.builder()
-                .updates(ProviderUpdateArgs.builder()
-                        .server("ns1.sdi.hdm-stuttgart.cloud")
-                        .keyName("g1.key.")
-                        .keyAlgorithm("hmac-sha512")
-                        .keySecret(ctx.config().require("DNS_SECRET"))
-                        .build())
-                .build()
+        // Server Creation & DNS
+        ARecordFactory recordFactory = new ARecordFactory(
+                "ns1.sdi.hdm-stuttgart.cloud",
+                "g1.sdi.hdm-stuttgart.cloud",
+                "g1.key.",
+                "hmac-sha512",
+                ctx.config().require("DNS_SECRET")
         );
 
-        serverInstances.forEach((server, instance) -> {
-            new ARecordSet(server + "_A_record", ARecordSetArgs.builder()
-                    .zone("g1.sdi.hdm-stuttgart.cloud.")
-                    .name(server)
-                    .addresses(instance.ipv4Address().applyValue(List::of))
-                    .ttl(10D)
-                    .build(),
-                    CustomResourceOptions.builder()
-                            .provider(dnsProvider)
-                            .build());
+        serverParameters.forEach(server -> {
+            var serverInstance = new Server(server.name(),
+                    DefaultServerConfig.defaultServerArgs()
+                            .name(server.name())
+                            .firewallIds(firewall.id().applyValue(id -> List.of(Integer.parseInt(id))))
+                            .publicNets(ServerPublicNetArgs.builder()
+                                    .ipv4(server.ipID())
+                                    .build())
+                            .userData(server.cloudConfig())
+                            .build()
+            );
+            recordFactory.createARecordSet(server.name(), serverInstance.ipv4Address());
         });
-        //endregion
+
     }
 }

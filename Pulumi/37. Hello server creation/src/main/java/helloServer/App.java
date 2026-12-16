@@ -3,7 +3,9 @@ package helloServer;
 import com.pulumi.Context;
 import com.pulumi.Pulumi;
 import com.pulumi.hcloud.Server;
-import com.pulumi.hcloud.ServerArgs;
+import server.DefaultServerConfig;
+
+import static server.DefaultServerConfig.NAME;
 
 public class App {
     public static void main(String[] args) {
@@ -11,15 +13,9 @@ public class App {
     }
 
     public static void stack(Context ctx) {
-
-        var server = new Server(
-                "g01",
-                ServerArgs.builder()
-                        .name("g01")
-                        .image("debian-13")
-                        .serverType("cpx02") //cpx02 cx23
-                        .location("nbg1")
-                        .build()
+        new Server(
+                NAME.value,
+                DefaultServerConfig.defaultServerArgs().build()
         );
     }
 }

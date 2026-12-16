@@ -24,6 +24,12 @@ mvn clean install -pl Components -am
 
 cd "${EX}. "* || exit 1
 
+set -a
+if [[ -f .env ]]; then
+  source ./.env
+fi
+set +a
+
 pulumi install
 pulumi stack select dev --create --secrets-provider passphrase
 pulumi config set-all \

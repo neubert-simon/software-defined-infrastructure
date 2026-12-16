@@ -1,0 +1,8 @@
+#cloud-config
+
+packages:
+  - nginx
+
+runcmd:
+  - systemctl enable nginx
+  - echo "I am Nginx @ ${commonName}" >> /var/www/html/index.html
