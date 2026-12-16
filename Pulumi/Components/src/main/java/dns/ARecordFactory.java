@@ -10,11 +10,24 @@ import com.pulumi.resources.CustomResourceOptions;
 
 import java.util.List;
 
+/**
+ * Factory for A records ({@link ARecordSet} instances).
+ */
 public class ARecordFactory {
 
     private final String zone;
     private final Provider provider;
 
+    /**
+     * Constructs the factory instance.
+     * Instantiates a DNS {@link Provider} that will be used for record creation.
+     *
+     * @param server       The DNS server
+     * @param zone         The zone entries should be registered to
+     * @param keyName      The name of the DNS key
+     * @param keyAlgorithm The algorithm used to create the DNS key
+     * @param keySecret    The DNS secret that should be used to create DNS entries
+     */
     public ARecordFactory(String server, String zone, String keyName, String keyAlgorithm, String keySecret) {
         this.zone = zone;
         this.provider = new Provider(
@@ -30,6 +43,14 @@ public class ARecordFactory {
         );
     }
 
+    /**
+     * Creates an A-record.
+     *
+     * @param serverName The name of the server that a record is being registered for.
+     *                   Will be used in creation of the common name.
+     * @param ipv4       The IPv4 address.
+     * @return The {@link ARecordSet} instance
+     */
     public ARecordSet createARecordSet(String serverName, Output<String> ipv4) {
         return new ARecordSet(serverName + "_A_record", ARecordSetArgs.builder()
                 .zone(this.zone + ".")
@@ -41,5 +62,4 @@ public class ARecordFactory {
                         .provider(this.provider)
                         .build());
     }
-
 }

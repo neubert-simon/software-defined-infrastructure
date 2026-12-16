@@ -3,6 +3,10 @@ package server;
 import com.pulumi.hcloud.ServerArgs;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Enum providing default server configuration values.
+ * Simplified default value access to avoid having to store them in e.g. environment variables.
+ */
 @RequiredArgsConstructor
 public enum DefaultServerConfig {
     NAME("g01"),
@@ -12,6 +16,10 @@ public enum DefaultServerConfig {
 
     public final String value;
 
+    /**
+     * Create a {@link ServerArgs.Builder} instance with the default values already set.
+     * @return The {@link ServerArgs.Builder} instance with default server arguments
+     */
     public static ServerArgs.Builder defaultServerArgs() {
         return ServerArgs.builder()
                 .name(NAME.value)

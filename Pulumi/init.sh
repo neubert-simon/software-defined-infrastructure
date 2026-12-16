@@ -9,6 +9,12 @@ if [[ $# -ne 1 || ! $1 =~ ^(1[9]|2[0-9]|3[0-9])\.\ .+$ ]]; then
     exit 1
 fi
 
+if [[ ! -d "./Components/sdks/dns" ]]; then
+  cd "Components"
+  pulumi package add terraform-provider hashicorp/dns
+  cd -
+fi
+
 EX=$1
 PROJECT=$(printf '%s' "$EX" | sed -E 's/^[0-9]+\. *//' | perl -pe 's/-/ /g; s/\s+(\w)/\U$1/g; s/\s+//g; s/^(.)/\l$1/')
 TEMPLATE_DIR="$PWD/Templates/Workspace"
