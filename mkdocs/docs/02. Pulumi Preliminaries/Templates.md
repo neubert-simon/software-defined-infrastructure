@@ -31,3 +31,92 @@ Update those and rename the files to `.env` as well.
 
 This directory contains the template for Java Pulumi exercise projects.
 It contains the Java project template populated with variables that get replaced by the `up.sh` shell script.
+
+### Pulumi.yaml
+
+The directory contains the Pulumi template, setting up the Pulumi exercises as Java projects:
+
+```yaml
+name: ${PROJECT}
+description: ${DESCRIPTION}
+runtime: java
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: java
+template:
+  description: SDI exercise template
+```
+
+### pom.xml
+
+The `pom.xml` file includes the parent configuration and lists the dependency to the `Components` module:
+It contains string templates for the project name, which get interpolated by the `init.sh` script.
+The template also contains the `exec maven` plugin, since execution of `pulumi up` requires Maven to be executable via
+the CLI.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>cloud.hdm-stuttgart.sdi</groupId>
+        <artifactId>sdi</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>${PROJECT}</artifactId>
+
+    <properties>
+        <mainClass>${PROJECT}.App</mainClass>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>cloud.hdm-stuttgart.sdi</groupId>
+            <artifactId>Components</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.0.0</version>
+                <configuration>
+                    <mainClass>${mainClass}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+```
+
+### App.java
+
+The Java template contains the default server configuration.
+Since the package gets renamed by the `init.sh` script, the package declaration is handled via string template:
+
+```java
+package ${PROJECT};
+
+import ...
+
+public class App {
+    public static void main(String[] args) {
+        Pulumi.run(App::stack);
+    }
+
+    public static void stack(Context ctx) {
+        new Server(
+                NAME.value,
+                DefaultServerConfig.defaultServerArgs().build()
+        );
+    }
+}
+```
