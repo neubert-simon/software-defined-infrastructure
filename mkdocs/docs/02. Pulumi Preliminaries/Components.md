@@ -45,6 +45,16 @@ To learn more about the code, visit:
 
 ## Firewall
 
+The Firewall component provides a factory with one method to create default firewall rules.
+
+### Default Rules
+
+The Enumeration exposes lists default firewall rules that can be used with the factory.
+
+### Rule Factory
+
+The sole factory method creates default rule argument based on the provided set of rules.
+
 To learn more about the code, visit:
 
 - [Javadoc - Firewall](../javadoc/components/firewall/package-summary.html)
