@@ -1,4 +1,5 @@
-name: docs 
+name: docs
+
 on:
   push:
     branches:
@@ -14,13 +15,75 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: mkdocs
+
     steps:
       - uses: actions/checkout@v7
+
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-      - run: pip install -r requirements.txt
-      - run: mkdocs gh-deploy --force
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: Pulumi/**/pom.xml
+
+      - name: Install Pulumi CLI
+        uses: pulumi/setup-pulumi@v2
+
+      - name: Generate DNS SDK
+        working-directory: Pulumi/Components
+        run: |
+          pulumi package add terraform-provider hashicorp/dns
+
+      - name: Build Maven modules
+        working-directory: Pulumi
+        run: mvn --batch-mode clean install -DskipTests
+
+      - name: Generate Javadoc
+        working-directory: Pulumi
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          DOCS_DIR="$GITHUB_WORKSPACE/mkdocs/docs/javadoc"
+
+          mkdir -p "$DOCS_DIR"
+
+          for project in */; do
+            project="${project%/}"
+
+            if [[ "$project" == "Components" ]]; then
+              name="components"
+            elif [[ "$project" =~ ^([0-9]{2})\.\  ]]; then
+              name="${BASH_REMATCH[1]}"
+            else
+              continue
+            fi
+
+            if [[ ! -f "$project/pom.xml" || ! -d "$project/src/main/java" ]]; then
+              continue
+            fi
+
+            echo "Generating Javadoc for $project"
+
+            mvn --batch-mode \
+              -f "$project/pom.xml" \
+              org.apache.maven.plugins:maven-javadoc-plugin:3.11.3:javadoc \
+              "-Dsourcepath=$PWD/$project/src/main/java" \
+              "-DoutputDirectory=$DOCS_DIR/$name"
+
+            test -f "$DOCS_DIR/$name/index.html"
+          done
+
+      - name: Install MkDocs dependencies
+        run: pip install -r requirements.txt
+
+      - name: Deploy documentation
+        run: mkdocs gh-deploy --force

@@ -161,3 +161,4 @@ hcl.sdk.json
 .mcp.json
 PR_MESSAGE.md
 sdks/
+/mkdocs/docs/javadoc/
