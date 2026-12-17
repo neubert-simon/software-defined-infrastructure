@@ -26,7 +26,6 @@ The lock files have been populated with checksums for multiple major operating s
 ```bash
 terraform providers lock \
   -platform=windows_amd64 \
-  -platform=windows_arm64
   -platform=linux_amd64 \
   -platform=linux_arm64 \
   -platform=darwin_amd64 \

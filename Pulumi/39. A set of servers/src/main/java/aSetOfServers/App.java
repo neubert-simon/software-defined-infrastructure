@@ -75,7 +75,7 @@ public final class App {
      *
      * @param parameters The configuration parameters for the server
      * @param firewall   The common firewall
-     * @return
+     * @return The created server instance
      */
     private static Server createServerInstance(ServerParameters parameters, Firewall firewall) {
         return new Server(parameters.name(),
@@ -121,7 +121,7 @@ public final class App {
         for (String server : servers) {
             PrimaryIp ip = PrimaryIpFactory.createPrimaryIPv4(server);
 
-            String cloudConfig = "";
+            String cloudConfig;
             try (InputStream in = App.class.getResourceAsStream("/cloud-config.yaml")) {
                 cloudConfig = CloudConfigFactory.getCloudConfigFromClasspath(
                         in, Map.of("${commonName}", server + "." + zone)
