@@ -48,13 +48,15 @@ public final class App {
         createSshKey(ctx);
         String cloudInitCode = getCloudInitCode();
 
-        new Server(
+        Server server = new Server(
                 NAME.value,
                 DefaultServerConfig.defaultServerArgs()
                         .sshKeys(sshPublicKeyIdentifier)
                         .userData(cloudInitCode)
                         .build()
         );
+
+        ctx.export("server_ip", server.ipv4Address());
     }
 
     /**

@@ -63,7 +63,9 @@ public final class App {
 
         // Servers
         for (ServerParameters parameters : serverParameters) {
-            createServerInstance(parameters, firewall);
+            ctx.export(parameters.name() + "_ip",
+                    createServerInstance(parameters, firewall).ipv4Address()
+            );
             recordFactory.createARecordSet(parameters.name(), parameters.ip().ipAddress());
         }
     }
