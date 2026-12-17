@@ -49,7 +49,7 @@ public final class App {
     /**
      * Creates the infrastructure.
      *
-     * @param ctx
+     * @param ctx The execution context
      * @see App
      */
     @SneakyThrows(IOException.class)

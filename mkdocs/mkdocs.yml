@@ -3,4 +3,7 @@ theme:
   name: material
   palette:
     scheme: slate
+
 use_directory_urls: false
+not_in_nav: |
+  /javadoc/**
