@@ -14,6 +14,9 @@ the Preliminaries sections.
 They contain information that details how to set up the project files to replicate the results with the provided
 solutions.
 
+Solutions have not been created to be executable concurrently. Please destroy all infrastructure created by an exercise
+before moving on to the next.
+
 ### Documentation Structure
 
 - The **task pages** log the exercise descriptions as well as the introduced topics and related literature.
@@ -47,7 +50,7 @@ setup necessary to run the provided solutions:
 
 #### Quick Start
 
-- Run `./apply.sh` and provide the exercise number as an argument
+- Run `Terraform/apply.sh` and provide the exercise number as an argument
 
 ### Pulumi
 
@@ -57,4 +60,4 @@ setup necessary to run the provided solutions:
 
 #### Quick Start
 
-- Run `./up.sh` and provide the exercise number as an argument
+- Run `Pulumi/up.sh` and provide the exercise number as an argument
