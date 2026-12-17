@@ -63,8 +63,8 @@ public final class App {
 
         // Servers
         for (ServerParameters parameters : serverParameters) {
-            Server serverInstance = createServerInstance(parameters, firewall);
-            recordFactory.createARecordSet(parameters.name(), serverInstance.ipv4Address());
+            createServerInstance(parameters, firewall);
+            recordFactory.createARecordSet(parameters.name(), parameters.ip().ipAddress());
         }
     }
 
@@ -83,7 +83,7 @@ public final class App {
                                 id -> List.of(Integer.parseInt(id)))
                         )
                         .publicNets(ServerPublicNetArgs.builder()
-                                .ipv4(parameters.ipID())
+                                .ipv4(parameters.ip().id().applyValue(Integer::parseInt))
                                 .build())
                         .userData(parameters.cloudConfig())
                         .build()
@@ -122,12 +122,11 @@ public final class App {
             String cloudConfig = "";
             try (InputStream in = App.class.getResourceAsStream("/cloud-config.yaml")) {
                 cloudConfig = CloudConfigFactory.getCloudConfigFromClasspath(
-                        in,
-                        Map.of("${commonName}", server + "." + zone)
+                        in, Map.of("${commonName}", server + "." + zone)
                 );
             }
 
-            serverParameters.add(new ServerParameters(server, ip.id().applyValue(Integer::parseInt), cloudConfig));
+            serverParameters.add(new ServerParameters(server, ip, cloudConfig));
         }
         return serverParameters;
     }
