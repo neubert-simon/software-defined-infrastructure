@@ -76,7 +76,8 @@ jobs:
             mvn --batch-mode \
               -f "$project/pom.xml" \
               org.apache.maven.plugins:maven-javadoc-plugin:3.11.3:javadoc \
-              "-DexcludePackageNames=com.pulumi.dns:com.pulumi.dns.*"
+              "-DexcludePackageNames=com.pulumi.dns:com.pulumi.dns.*" \
+              -Dshow=private
 
             JAVADOC_DIR="$project/target/reports/apidocs"
 
