@@ -4,7 +4,7 @@ To facilitate efficient interaction with the employed CLI tools, some aliases ha
 
 ### SSHDM
 
-``` bash
+```bash
 alias sshdm="ssh -A -i ~/.ssh/hdm"
 ```
 
@@ -16,7 +16,7 @@ enables ssh-agent forwarding.
 
 ### VCI
 
-```
+```bash
 alias vci='check-jsonschema --schemafile https://raw.githubusercontent.com/canonical/cloud-init/main/cloudinit/config/schemas/schema-cloud-config-v1.json'
 ```
 
