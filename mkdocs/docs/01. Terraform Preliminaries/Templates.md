@@ -1,24 +1,17 @@
 # Templates
 
-Templates can be found in the `Templates` directory:
-
-```
-.
-├── README.md
-├── mkdocs
-└── Terraform
-    ├── Templates
-    └── Modules
-    └── ...
-```
-
+Templates can be found in the `Templates` directory.
 The templates in this directory contain the skeleton for single server creation.
 If you intend to create multiple servers at once, altering the template beyond switching around a few values is
 necessary.
 
+### Template Usage in Exercise Solutions
+
 > Assume the _init.sh_ script was run to create all exercises. If anything was altered, the setup section of that
 > exercise's solution page will specify which steps were taken. Some template content might not be necessary for every
 > exercise, feel free to remove any superfluous code in those cases.
+
+### Creating New Projects
 
 > If you elect not to use the [init.sh](Scripts.md#init-script-_initsh_) script when creating a new module for an
 > exercise, you need to manually copy the template files into the exercise directory and remove the `.template` suffix
@@ -26,59 +19,77 @@ necessary.
 
 ## .env.template
 
-This template contains the environment variables which are used throughout many solutions. **Copy the template into the
-desired exercise directory and change the contents to contain your secrets.
-Rename the file to `.env` and source it to reproduce the documented results**:
+This template contains the environment variables which are used throughout many solutions. **Change the contents to
+contain your secrets. Rename the file to `.env` and source it before attempting to reproduce the documented results**:
 
 ```dotenv
 export TF_VAR_hcloud_token=add_your_hetzner_api_token_here
 export TF_VAR_dns_secret=add_your_dns_secret_here
 ```
 
+> The _apply.sh_ script automatically sources these variables. Leave them in the `Templates` directory if you intend to
+> use the apply script.
+
 To learn more, visit:
 
 - [Dotenv](https://dotenvx.com/docs/env-file/)
 - [The Linux Documentation Project - Sourcing a file](https://tldp.org/HOWTO/Bash-Prompt-HOWTO/x237.html)
 
-## main.tf
+## main.tf.template
 
-The file `main.tf` contains the default server configuration, which uses the server attributes specified in
-`Modules/Conf`, the firewall created via `Modules/Firewall`, the SSH keys created via `Modules/Hetzner`, and the
-_cloud-init_ local file created via `Modules/SSH`.
+The file `main.tf.template` contains everything needed for the default server configuration.
 
-It instantiates the module `Modules/CloudInit` and prefills the `configs` variable with the SSH wrapper output, since a
-solidly configured SSH connection is useful for most servers:
+It instantiates the module `Modules/CloudInit` and prefills the `configs` variable with the output of the `SSH` module,
+since a
+solid SSH configuration is useful for most servers:
 
 ```terraform
 module "cloud-init" {
-	source = "../Modules/CloudInit"
-	configs = [
-		module.ssh.ssh_config[module.server.serverName_g01]
-	]
+  source = "../Modules/CloudInit"
+  configs = [
+    module.ssh.ssh_config[module.server.serverName_g01]
+  ]
 }
 ```
 
 Add any additional _cloud-init_ configs above. They get passed to the default server, along with the default values
-defined in `Modules/Server`, and the firewall IDs :
+defined in `Modules/Server`, and the firewall ID of the default firewall:
 
 ```terraform
 # Set up the default server
 resource "hcloud_server" "g01" {
-	name        = module.server.serverName_g01
-	image       = module.server.serverImage
-	server_type = module.server.serverType
-	location    = module.server.serverLocation
+  name        = module.server.serverName_g01
+  image       = module.server.serverImage
+  server_type = module.server.serverType
+  location    = module.server.serverLocation
 
-	firewall_ids = [module.firewall.firewallID]
-	ssh_keys = module.hetzner.authorizedKeys
+  firewall_ids = [module.firewall.firewallID]
+  ssh_keys     = module.hetzner.authorizedKeys
 
-	user_data = module.cloud-init.user-data
+  user_data = module.cloud-init.user-data
+}
+```
+
+The template also contains code to create a DNS A-record for the default server:
+
+```terraform
+module "dns" {
+  source = "../Modules/DNS"
+  a_records = tomap({
+    (module.server.serverName_g01) = {
+      zone      = var.zone
+      name      = module.server.serverName_g01
+      addresses = [hcloud_server.g01.ipv4_address]
+      ttl       = var.ttl
+    }
+  })
+  cname_records = []
 }
 ```
 
 Don't forget to supply authorized keys in `Modules/Conf`!
 
-See [Modules](Modules.md) to learn more about the common modules.
+Read the [Modules Documentation](Modules.md) to learn more about the common modules.
 
 ## setup.tf
 
@@ -86,20 +97,16 @@ The file `setup.tf` sets up the common configuration shared by most exercises.
 
 ### Providers
 
-The `hcloud` and `local` providers, since Hetzner is used in every exercise.
+The `hcloud` provider is registered by default, since Hetzner is used in every exercise:
 
 ```terraform
-
-# Register the provider
 terraform {
-	required_providers {
-		hcloud = {
-			source = "hetznercloud/hcloud"
-		}
-	}
-	required_version = ">= 1.5"
+  required_providers {
+    hcloud = {
+      source = "hetznercloud/hcloud"
+    }
+  }
 }
-
 ```
 
 ### Hetzner
@@ -107,13 +114,11 @@ terraform {
 The Hetzner API token is set up as well:
 
 ```terraform
-# Configure the Hetzner Cloud API token
-
 variable "hcloud_token" {
-	description = "Hetzner API token"
-	type        = string
-	nullable    = false
-	sensitive   = true
+  description = "Hetzner API token"
+  type        = string
+  nullable    = false
+  sensitive   = true
 }
 
 provider "hcloud" { token = var.hcloud_token }
@@ -124,28 +129,23 @@ provider "hcloud" { token = var.hcloud_token }
 The common modules are instantiated:
 
 ```terraform
-# Load the common configuration
-
 module "config" { source = "../Modules/Conf" }
-
 module "server" { source = "../Modules/Server" }
-
 module "hetzner" {
-	source       = "../Modules/Hetzner"
-	hcloud_token = var.hcloud_token
+  source       = "../Modules/Hetzner"
+  hcloud_token = var.hcloud_token
 }
 ```
 
 ### Firewall
 
 The `Firewall` module is set up.
-There is a placeholder for the firewall rule names, which enables SSH traffic:
+There is a placeholder for the firewall rule names, which enables SSH traffic by default:
 
 ```terraform
-# Firewall
 module "firewall" {
-	source = "../Modules/Firewall"
-	rules = ["ssh"]
+  source = "../Modules/Firewall"
+  rules  = ["ssh"]
 }
 ```
 
@@ -156,20 +156,33 @@ well as
 the SSH wrapper scripts created via the `SshKnownHosts` module for the default server:
 
 ```terraform
-#SSH config
 module "ssh" {
-	source = "../Modules/SSH"
-	serverNames = [module.server.serverName_g01]
+  source      = "../Modules/SSH"
+  serverNames = [module.server.serverName_g01]
 }
 
-#SSH wrapper
 module "ssh_wrapper" {
-	source           = "../Modules/SshKnownHosts"
-	moduleDir = abspath(path.module)
-	bin              = module.config.bin
-	user             = module.config.loginUserName
-	user_private_key = module.config.pk
-	servers = { (module.server.serverName_g01) = hcloud_server.g01.id }
-	host_keys        = module.ssh.host_public_keys
+  source           = "../Modules/SshKnownHosts"
+  moduleDir        = abspath(path.module)
+  bin              = module.config.bin
+  user             = module.config.loginUserName
+  user_private_key = module.config.pk
+  servers          = { (module.server.serverName_g01) = hcloud_server.g01.id }
+  host_keys        = module.ssh.host_public_keys
+}
+```
+
+### DNS
+
+The template sets up the DNS provider with the required parameters:
+
+```terraform
+provider "dns" {
+  update {
+    server        = var.server
+    key_name      = var.keyName
+    key_algorithm = var.keyAlgorithm
+    key_secret    = var.dns_secret
+  }
 }
 ```

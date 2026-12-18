@@ -3,17 +3,6 @@
 This section chronicles common issues encountered while working on the submissions that are too general to explain every
 time in any given solution.
 
-## Server Type
-
-Every exercise solution that requires server creation uses the cheapest Hetzner server type `cx23`.
-These servers are not selectable via the GUI, but can still be created via the API.
-It can happen that all servers of this type are unavailable, in which case `terrraform apply` will produce the error:
-
-> resource unavailable
-
-If this were to happen, you may elect to switch to a more expensive server type like `cx02` to continue examining the
-provided solutions.
-
 ## Operating System Differences
 
 Solutions were produced on `OS X`. Operating System differences may lead to solutions not working right out of the box
@@ -54,8 +43,3 @@ To read more, visit:
 
 - [HashiCorp - Dependency Lock Files](https://developer.hashicorp.com/terraform/language/files/dependency-lock)
 - [HashiCorp - terraform providers lock command](https://developer.hashicorp.com/terraform/cli/commands/providers/lock#specifying-target-platforms)
-
-## Permissions
-
-If shell scripts aren't executable after cloning the repository, check and set the execution permissions for your user.
-When writing files to directories (like e.g. `/usr/bin`), ensure these directories can be written to.

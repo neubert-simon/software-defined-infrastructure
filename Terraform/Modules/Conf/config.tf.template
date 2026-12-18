@@ -3,7 +3,7 @@ output "authorizedKeys" {
   type        = map(string)
 
   value = {
-    KEY_NAME = PUBLIC KEY AS STRING
+    KEY_NAME = "PUBLIC KEY AS STRING"
   }
 }
 
@@ -28,5 +28,5 @@ output "pk" {
 output "email" {
     description = "E-Mail for certificate creation"
     type = string
-	value = "YOUR E-MAIL (or a placeholder) HERE"
+	value = "YOUR E-MAIL HERE"
 }

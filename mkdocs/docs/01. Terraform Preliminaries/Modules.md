@@ -1,8 +1,8 @@
 # Modules
 
-This section details all common modules not specifically created for any one task.
+This section details all common modules used across multiple exercises.
 Different modules have been created in the `Modules` directory, which instantiate resources, generate files and provide
-_outputs_ that are used throughout the project.
+_outputs_ that are used throughout the projects.
 To learn more, visit:
 
 - [HashiCorp - Modules](https://developer.hashicorp.com/terraform/language/modules)
@@ -10,10 +10,15 @@ To learn more, visit:
 
 ## Conf
 
-The file `config.tf` contains commonly used values, including SSH-keys of authorized users for the
-servers created when running the exercise solutions.
+This module was created to provide a centralized repository for common configuration values.
+These values could have been set via variables, but since they are used in almost every exercise, the decision was made
+to expose them through a module.
+
+The file `config.tf` contains commonly used values.
 Update `config.tf.template` with your desired values and rename it to `config.tf` **before running `terraform apply`**
 for any exercise.
+
+### Authorized keys
 
 If you wish to add an SSH-key, it is sufficient to add it to the `authorizedKeys` output directive.
 It will be applied to all exercise solutions using it:
@@ -32,6 +37,8 @@ To learn how to utilize maps, visit:
 
 - [HashiCorp - Terraform Types and Values](https://developer.hashicorp.com/terraform/language/expressions/types#map)
 
+### Default user
+
 You may change the username for authorized users on the servers. The default value is `devops`:
 
 ```terraform
@@ -41,6 +48,8 @@ output "loginUserName" {
   value       = "devops"
 }
 ```
+
+### _bin_ Directory
 
 To execute generated shell scripts from any location on your file system, the exercises create them in a user specified
 directory. You may supply a `bin` directory, or any directory on your `$PATH`:
@@ -56,16 +65,42 @@ bin DIRECTORY OR ANY DIRECTORY ON YOUR PATH HERE (ensure terraform can write to 
 
 **Note**:
 > If you wish to chose a location for the scripts that isn't known to your machine via `$PATH`, take care to invoke the
-> scripts like you would any regular shell script (`./`).
+> generated scripts like you would any regular shell script (`./`).
 
 To learn more, visit;
 
 - [The Linux Documentation Project - PATH](https://www.linfo.org/path_env_var.html)
 - [The Linux Foundation - /bin](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/ch03s04.html)
 
+### Private-key file
+
+The submitted solutions require the user to specify the private key file that SSH connections will be established with.
+Add the **filepath** to the key-file to the output:
+
+```terraform
+output "pk" {
+  description = "Private key file location for ssh wrapper scripts"
+  type        = string
+  value       = "YOUR PRIVATE KEY FILE LOCATION HERE"
+}
+```
+
+### E-Mail
+
+Exercise solutions that generate certificates require an E-Mail to be set.
+Add your E-Mail address to the corresponding output directive:
+
+```terraform
+output "email" {
+  description = "E-Mail for certificate creation"
+  type        = string
+  value       = "YOUR E-MAIL (or a placeholder) HERE"
+}
+```
+
 ## Firewall
 
-The file `rules.tf` contains common firewall rules, which are used for dynamic rule creation in `main.tf`:
+The `Firewall` module creates a firewall dynamically based on a list of rules it is instantiated with:
 
 ```terraform
 resource "hcloud_firewall" "firewall" {
@@ -73,7 +108,7 @@ resource "hcloud_firewall" "firewall" {
 
   dynamic "rule" {
     for_each = {
-      for name in var.rules : name => local.firewall_rules[ name ]
+      for name in var.rules : name => local.firewall_rules[name]
     }
     content {
       description = rule.value.description
@@ -84,7 +119,6 @@ resource "hcloud_firewall" "firewall" {
     }
   }
 }
-
 ```
 
 To learn more, visit:
@@ -101,6 +135,7 @@ variable "rules" {
 }
 ```
 
+The file `rules.tf` contains common firewall rules, which are used for dynamic rule creation in `main.tf`.
 One example of a common firewall rule (_SSH-Traffic via Port 22_) inside `rules.tf`:
 
 ```terraform
@@ -111,9 +146,15 @@ locals {
       direction   = "in"
       protocol    = "tcp"
       port        = "22"
-      source_ips = [ "0.0.0.0/0", "::/0" ]
+      source_ips = ["0.0.0.0/0", "::/0"]
     }
     ...
+```
+
+Possible values for the firewall rules are:
+
+```
+SSH, HTTP, HTTPS, ICMP
 ```
 
 To learn more about locals, visit:
@@ -125,7 +166,7 @@ directive:
 
 ```terraform
 output "firewallID" {
-  description = "Firewall ID"
+  description = "The ID of the firewall instance"
   type        = string
   value       = hcloud_firewall.firewall.id
 }
@@ -133,13 +174,13 @@ output "firewallID" {
 
 ## Hetzner
 
-Most exercises utilize cloud init to configure SSH (see [Templates -
-_cloud-init_ for SSH](./Templates.md#_cloud-init_-for-ssh)).
+Most exercises utilize _cloud-init_ to configure SSH (see [SSH module](#ssh)).
 
-The Hetzner service generates an E-Mail with the root password if no SSH keys are provided.
-It doesn't provide a mechanism that allows conveying that root login via password will be disabled through _cloud-init_.
-For that reason this module creates an SSH key resource that can be added to the server to prevent the E-Mail, even
-though it isn't used to log in as `root` in most circumstances
+The Hetzner service generates an E-Mail with the root password if no SSH keys are provided via _Terraform_.
+It doesn't provide a mechanism to disable this behavior, nor is it possible to convey that root login via password will
+be disabled through _cloud-init_.
+For this reason, this module creates an SSH key resource that can be added to the server to prevent the E-Mail, even
+though it isn't used to log in as `root` in most circumstances:
 
 ```terraform
 resource "hcloud_ssh_key" "sshKeys" {
@@ -154,13 +195,20 @@ Access the key IDs via the `output` directive below:
 ```terraform
 output "authorizedKeys" {
   description = "List of authorized key IDs"
-  value       = [ for key in hcloud_ssh_key.sshKeys : key.id ]
+  value       = [for key in hcloud_ssh_key.sshKeys : key.id]
 }
 ```
 
 ## Server
 
-The file `output.tf` contains common server attributes, which have been added to the server resource present
+The file `output.tf` contains common server attributes:
+
+- A **default server name** (based on the group name of the submitting party)
+- A **default image** (`Debian 13`)
+- A **default server type** (`cx23`, the cheapest kind)
+- A **default server location** (`nbg1` - Nuremberg, Germany)
+
+These attributes have been added to the default server resource present
 in `Templates/main.tf.template`:
 
 ```terraform
@@ -189,12 +237,13 @@ This was done for the following reasons:
 - **Less cluttered _variables.tf_ files**<br>
   Server creation is done with the same parameters in the majority of exercise solutions.
   Having these variables present in every solution separately doesn't demonstrate a new solution approach.
-- **Avoid the need to create a `config.auto.tfvars` file each time**<br>
-  The user won't have to create an auto-configuration file every time they wish to verify a solution.
+- **Avoid the need to pass variables or create a `config.auto.tfvars` file each time**<br>
+  The user won't have to pass the same values or create an auto-configuration file every time they wish to verify a
+  solution.
 - **Centralized management**<br>
   Any changes to the default server configuration can be made in one place and still apply to all solutions.
-  If a certain server type for example were unavailable, it is more practical to change the type for all solutions
-  instead of having to manually alter each configuration.
+  It is more practical to change the type for all solutions instead of having to manually alter each configuration, If
+  for example a certain server type were to become unavailable.
 
 To read more about server configuration, visit:
 
@@ -213,7 +262,7 @@ The `SSH` module creates a _cloud-init_ configuration for the default SSH config
 - Disable password authentication
 - Set up an authorized user with sudo privileges (default: `devops`)
 - Set up authorized keys for the aforementioned user
-- Create and expose an SSH key-pair (to be used with [SshKnownHosts](#sshknownhosts))
+- Create and expose an SSH key-pair (to be used with e.g. [SshKnownHosts](#sshknownhosts))
 
 ## SshKnownHosts
 
@@ -298,6 +347,8 @@ output "user-data" {
 
 ## DNS
 
-This module was created to outsource common DNS record creation logic as part of [solution 30](../30.%20Creating%20a%20host%20with%20corresponding%20DNS%20entries/1.%20Solution.md#dns-module).
+This module was created to outsource common DNS record creation logic as part
+of [solution 30](../30.%20Creating%20a%20host%20with%20corresponding%20DNS%20entries/1.%20Solution.md#dns-module).
 
-It creates `A` and `CNAME` records based on provided input and outputs all A-record common names mapped to their respective IP.
+It creates `A` and `CNAME` records based on provided input and outputs all A-record common names mapped to their
+respective IP.

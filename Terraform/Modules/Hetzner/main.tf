@@ -4,9 +4,6 @@ terraform {
     hcloud = {
       source = "hetznercloud/hcloud"
     }
-    local = {
-      source = "hashicorp/local"
-    }
   }
 }
 
