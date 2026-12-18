@@ -73,6 +73,19 @@ resource "hcloud_server" "gateway" {
   user_data = module.cloud-init[local.gateway].user-data
 }
 
+module "dns" {
+  source = "../Modules/DNS"
+  a_records = tomap({
+    "gateway" = {
+      zone = var.zone
+      name = local.gateway
+      addresses = [hcloud_server.gateway.ipv4_address]
+      ttl  = var.ttl
+    }
+  })
+  cname_records = []
+}
+
 resource "terraform_data" "waitForProxy" {
   triggers_replace = hcloud_server.gateway.id
 
@@ -109,17 +122,4 @@ resource "hcloud_server" "internal" {
 
   user_data = module.cloud-init[local.internal].user-data
   depends_on = [terraform_data.waitForProxy]
-}
-
-module "dns" {
-  source = "../Modules/DNS"
-  a_records = tomap({
-    "gateway" = {
-      zone = var.zone
-      name = local.gateway
-      addresses = [hcloud_server.gateway.ipv4_address]
-      ttl  = var.ttl
-    }
-  })
-  cname_records = []
 }
