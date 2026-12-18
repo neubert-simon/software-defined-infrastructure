@@ -20,11 +20,13 @@ output "bin" {
 }
 
 output "pk" {
+  description = "Private key file location for ssh wrapper scripts"
   type = string
   value = "YOUR PRIVATE KEY FILE LOCATION HERE"
 }
 
 output "email" {
+    description = "E-Mail for certificate creation"
     type = string
 	value = "YOUR E-MAIL (or a placeholder) HERE"
 }

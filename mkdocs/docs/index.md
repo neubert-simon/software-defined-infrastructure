@@ -44,7 +44,7 @@ To follow the solutions provided, please ensure the following prerequisites are 
 More details are available in the Preliminaries subsections, but here is a checklist to ensure you meet the most minimal
 setup necessary to run the provided solutions:
 
-- [Install Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
+- [Install Terraform 1.17.0 or higher](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
 - Update `Modules/Conf/config.tf.template` and rename it to `config.tf`
 - Update `Templates/.env.template` and rename it to `.env`
 

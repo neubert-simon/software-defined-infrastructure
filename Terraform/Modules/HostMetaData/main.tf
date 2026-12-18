@@ -11,5 +11,4 @@ resource "local_file" "hostdata" {
   })
   filename        = "gen/${data.hcloud_server.server.name}_metadata.json"
   file_permission = "0644"
-  depends_on = [data.hcloud_server.server]
 }
