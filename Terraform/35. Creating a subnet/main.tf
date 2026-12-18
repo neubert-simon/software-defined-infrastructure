@@ -5,12 +5,12 @@ locals {
 
   servers = {
     "gateway" = {
-      ip = var.gatewayIP
-      commonName   = "${local.gateway}.${var.zone}"
+      ip         = var.gatewayIP
+      commonName = "${local.gateway}.${var.zone}"
     },
     "internal" = {
-      ip = var.internalIP
-      commonName   = "${local.internal}.${var.zone}"
+      ip         = var.internalIP
+      commonName = "${local.internal}.${var.zone}"
     }
   }
 }
@@ -18,12 +18,12 @@ locals {
 module "cloud-init" {
   for_each = local.servers
   source   = "../Modules/CloudInit"
-  configs = [module.ssh.ssh_config[each.key],
+  configs = [
+    module.ssh.ssh_config[each.key],
     templatefile("templates/hosts.yaml", {
       hosts = tomap({
         for name, server in local.servers :
         server.ip => server.commonName
-        if name != each.key
       })
     })
   ]
@@ -32,14 +32,14 @@ module "cloud-init" {
 # Network
 resource "hcloud_network" "privateNet" {
   name     = "Private network"
-  ip_range = "10.0.0.0/8"
+  ip_range = var.networkRange
 }
 
 resource "hcloud_network_subnet" "privateSubnet" {
   network_id   = hcloud_network.privateNet.id
   type         = "cloud"
   network_zone = "eu-central"
-  ip_range     = "10.0.1.0/24"
+  ip_range     = var.subnet
 }
 
 resource "hcloud_network_route" "gateway" {
@@ -56,7 +56,7 @@ resource "hcloud_server" "gateway" {
   location    = module.server.serverLocation
 
   firewall_ids = [module.firewall.firewallID]
-  ssh_keys     = module.hetzner.authorizedKeys
+  ssh_keys = module.hetzner.authorizedKeys
 
   network {
     network_id = hcloud_network.privateNet.id
@@ -73,7 +73,7 @@ resource "hcloud_server" "internal" {
   location    = module.server.serverLocation
 
   firewall_ids = [module.firewall.firewallID]
-  ssh_keys     = module.hetzner.authorizedKeys
+  ssh_keys = module.hetzner.authorizedKeys
 
   public_net {
     ipv4_enabled = false
@@ -85,17 +85,4 @@ resource "hcloud_server" "internal" {
   }
 
   user_data = module.cloud-init[local.internal].user-data
-}
-
-module "dns" {
-  source = "../Modules/DNS"
-  a_records = tomap({
-    "gateway" = {
-      zone      = var.zone
-      name      = local.gateway
-      addresses = [hcloud_server.gateway.ipv4_address]
-      ttl       = var.ttl
-    }
-  })
-  cname_records = []
 }

@@ -39,14 +39,14 @@ module "cloud-init" {
 # Network
 resource "hcloud_network" "privateNet" {
   name     = "Private network"
-  ip_range = "10.0.0.0/8"
+  ip_range = var.networkRange
 }
 
 resource "hcloud_network_subnet" "privateSubnet" {
   network_id   = hcloud_network.privateNet.id
   type         = "cloud"
   network_zone = "eu-central"
-  ip_range     = "10.0.1.0/24"
+  ip_range     = var.subnet
 }
 
 resource "hcloud_network_route" "gateway" {
@@ -78,7 +78,7 @@ resource "terraform_data" "waitForProxy" {
 
   connection {
     type     = "ssh"
-    user     = "devops"
+    user     = module.config.loginUserName
     host_key = module.ssh.host_public_keys[local.gateway]
     agent    = "true"
     host     = hcloud_server.gateway.ipv4_address
@@ -108,17 +108,4 @@ resource "hcloud_server" "internal" {
 
   user_data = module.cloud-init[local.internal].user-data
   depends_on = [terraform_data.waitForProxy]
-}
-
-module "dns" {
-  source = "../Modules/DNS"
-  a_records = tomap({
-    "gateway" = {
-      zone = var.zone
-      name = local.gateway
-      addresses = [hcloud_server.gateway.ipv4_address]
-      ttl  = var.ttl
-    }
-  })
-  cname_records = []
 }

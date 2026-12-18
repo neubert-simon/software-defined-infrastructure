@@ -1,17 +1,17 @@
 # Provider
 variable "server" {
   type        = string
-  description = "DNS server"
+  description = "DNS server that will be used to register the DNS records"
 }
 
 variable "keyName" {
   type        = string
-  description = "Key name"
+  description = "DNS Key name"
 }
 
 variable "keyAlgorithm" {
   type        = string
-  description = "Key name"
+  description = "Key algorithm used to create the DNS key"
 }
 
 # User
@@ -33,7 +33,7 @@ variable "serverBaseName" {
 
 variable "zone" {
   type        = string
-  description = "The server IP"
+  description = "The zone for the common names"
 }
 
 variable "ttl" {

@@ -1,24 +1,24 @@
 # Provider
 variable "server" {
-  type = string
-  description = "The DNS server"
+  type        = string
+  description = "The DNS server that will be used to register DNS records"
 }
 
 variable "keyName" {
-  type = string
+  type        = string
   description = "The key name"
 }
 
 variable "keyAlgorithm" {
-  type = string
-  description = "The key algorithm"
+  type        = string
+  description = "The key algorithm used to generate the DNS key"
 }
 
 # User
 variable "dns_secret" {
-  type = string
-  sensitive = true
-  description = "Your DNS secret"
+  type        = string
+  sensitive   = true
+  description = "DNS secret"
 }
 
 variable "serverIp" {
@@ -37,6 +37,6 @@ variable "serverName" {
 }
 
 variable "serverAliases" {
-  type        = set(string)
+  type = set(string)
   description = "Set of server aliases that will be used to create CNAME records"
 }
