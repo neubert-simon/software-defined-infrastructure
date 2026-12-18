@@ -86,3 +86,16 @@ resource "hcloud_server" "internal" {
 
   user_data = module.cloud-init[local.internal].user-data
 }
+
+module "dns" {
+  source = "../Modules/DNS"
+  a_records = tomap({
+    "gateway" = {
+      zone = var.zone
+      name = local.gateway
+      addresses = [hcloud_server.gateway.ipv4_address]
+      ttl  = var.ttl
+    }
+  })
+  cname_records = []
+}

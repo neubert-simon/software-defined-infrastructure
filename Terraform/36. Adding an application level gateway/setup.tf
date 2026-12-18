@@ -33,6 +33,15 @@ module "firewall" {
   rules  = ["ssh", "icmp"]
 }
 
+provider "dns" {
+  update {
+    server        = var.dnsServer
+    key_name      = var.keyName
+    key_algorithm = var.keyAlgorithm
+    key_secret    = var.dns_secret
+  }
+}
+
 #SSH config
 module "ssh" {
   source      = "../Modules/SSH"
@@ -50,7 +59,7 @@ module "ssh_wrapper" {
   servers = {
     (hcloud_server.gateway.name) = {
       publicKey  = module.ssh.host_public_keys[local.gateway]
-      commonName = hcloud_server.gateway.ipv4_address
+      commonName = one(module.dns.common_names[hcloud_server.gateway.ipv4_address])
     }
   }
 }
