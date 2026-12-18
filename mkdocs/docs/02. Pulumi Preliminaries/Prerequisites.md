@@ -12,6 +12,7 @@ To follow the solutions provided, please ensure the following prerequisites are 
 ## Quick Start
 
 - Install dependencies:
+
 ```bash
 sudo apt install openjdk-25-jdk-headless
 sudo apt install maven
