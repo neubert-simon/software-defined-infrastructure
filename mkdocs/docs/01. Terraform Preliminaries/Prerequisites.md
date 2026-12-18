@@ -13,5 +13,10 @@ setup necessary to run the provided solutions:
 
 #### Quick Start
 
+- Install dependencies:
+```bash
+sudo apt install terraform
+```
+
 - Check if the exercise requires custom variable values (e.g. via a `config.auto.tfvars` file)
 - Run `Terraform/apply.sh` and provide the exercise number as an argument
