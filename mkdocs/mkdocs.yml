@@ -7,3 +7,11 @@ theme:
 use_directory_urls: false
 not_in_nav: |
   /javadoc/**
+
+markdown_extensions:
+  - pymdownx.highlight:
+      linenums: true
+      anchor_linenums: true
+      use_pygments: true
+      pygments_lang_class: true
+  - pymdownx.superfences
