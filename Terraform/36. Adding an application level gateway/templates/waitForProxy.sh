@@ -1,10 +1,16 @@
 #!/bin/bash
-echo "Waiting for apt-cacher-ng ..."
-while ! nc -z ${interface} 3142;
+until ssh \
+    -i "${pk}" \
+    -o "UserKnownHostsFile=\"${exDir}/gen/${serverDir}/known_hosts\"" \
+    -o BatchMode=yes \
+    -o ConnectTimeout=5 \
+    -o ServerAliveInterval=5 \
+    -o ServerAliveCountMax=3 \
+    "${user}@${host}" \
+    "cloud-init status --wait && nc -z -w 3 '${interface}' 3142"
   do
      sleep 8 # wait 8 second for next poll
-     echo "apt-cacher-ng not yet ready ..."
+     echo "apt-cacher-ng not ready ..."
   done
 
 echo "apt-cacher-ng service ready"
-exit 0

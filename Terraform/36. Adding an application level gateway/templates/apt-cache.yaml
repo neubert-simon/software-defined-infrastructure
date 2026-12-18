@@ -1,5 +1,9 @@
 #cloud-config
 
+package_reboot_if_required: true
+package_update: true
+package_upgrade: true
+
 packages:
   - apt-cacher-ng
 

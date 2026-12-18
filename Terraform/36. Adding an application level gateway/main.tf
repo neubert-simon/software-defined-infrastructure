@@ -76,18 +76,17 @@ resource "hcloud_server" "gateway" {
 resource "terraform_data" "waitForProxy" {
   triggers_replace = hcloud_server.gateway.id
 
-  connection {
-    type           = "ssh"
-    user           = module.config.loginUserName
-    host_key       = module.ssh.host_public_keys[local.gateway]
-    agent          = true
-    agent_identity = module.config.pk
-    host           = hcloud_server.gateway.ipv4_address
-    timeout        = "5m"
+  provisioner "local-exec" {
+    command = templatefile("./templates/waitForProxy.sh", {
+      user      = module.config.loginUserName
+      host      = one(module.dns.common_names[hcloud_server.gateway.ipv4_address])
+      interface = var.gatewayIP
+      pk        = module.config.pk
+      exDir     = path.module
+      serverDir = local.gateway
+    })
   }
-  provisioner "remote-exec" {
-    inline = ["cloud-init status --wait"]
-  }
+  depends_on = [module.ssh_wrapper]
 }
 
 resource "hcloud_server" "internal" {
