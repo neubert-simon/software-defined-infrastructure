@@ -33,20 +33,16 @@ pulumi package add terraform-provider hashicorp/dns
 ```
 - Source `Templates/.env`
 - Install the `Components` module:
-
 ```bash
 mvn clean install -pl Components -am
 ```
-
 - Source the **project .env** file
 - Run `pulumi install`
 - Create a stack called **dev**:
 ```bash
 pulumi stack select dev --create --secrets-provider passphrase
 ```
-
 - Set all environment variables:
-
 ```bash
 pulumi config set-all ...
 ```
