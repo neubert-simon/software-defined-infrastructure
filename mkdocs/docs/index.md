@@ -1,4 +1,4 @@
-# Course work for 113475 Software Defined Infrastructure
+# Course Work for 113475 Software Defined Infrastructure
 
 This documentation is meant to supplement the submitted code for
 the [Software defined Infrastructure lecture exercises](https://medieninformatik.cloud/sdi__listOfExercises__.html).
