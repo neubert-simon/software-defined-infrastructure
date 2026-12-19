@@ -21,16 +21,6 @@ variable "dns_secret" {
   description = "DNS secret"
 }
 
-variable "serverCount" {
-  type        = number
-  description = "Number of servers that should be created"
-}
-
-variable "serverBaseName" {
-  type        = string
-  description = "Base name of the server instances"
-}
-
 variable "zone" {
   type        = string
   description = "The zone for the common names"
@@ -39,4 +29,14 @@ variable "zone" {
 variable "ttl" {
   type        = number
   description = "The TTL for the created DNS records"
+}
+
+variable "serverCount" {
+  type        = number
+  description = "Number of servers that should be created"
+}
+
+variable "serverBaseName" {
+  type        = string
+  description = "Base name of the server instances"
 }

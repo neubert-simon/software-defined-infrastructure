@@ -103,7 +103,7 @@ public final class App {
                 cfg.require("DNS_ZONE"),
                 cfg.require("DNS_KEY_NAME"),
                 cfg.require("DNS_KEY_ALGORITHM"),
-                ctx.config().require("DNS_SECRET")
+                cfg.require("DNS_SECRET")
         );
     }
 

@@ -31,6 +31,12 @@ variable "dnsZone" {
   description = "The DNS zone apex"
 }
 
+variable "ttl" {
+  type    = number
+  description = "Time to live for the DNS records"
+  default = 10
+}
+
 variable "serverName" {
   type        = string
   description = "The server name that will be used in the record"

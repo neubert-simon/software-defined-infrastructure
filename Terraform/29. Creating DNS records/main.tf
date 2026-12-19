@@ -11,13 +11,13 @@ resource "dns_a_record_set" "workhorse" {
   zone      = "${var.dnsZone}."
   name      = var.serverName
   addresses = [var.serverIp]
-  ttl       = 10
+  ttl       = var.ttl
 }
 
 resource "dns_a_record_set" "g01_record" {
   zone      = "${var.dnsZone}."
   addresses = [var.serverIp]
-  ttl       = 10
+  ttl       = var.ttl
 }
 
 resource "dns_cname_record" "aliases" {
@@ -25,5 +25,5 @@ resource "dns_cname_record" "aliases" {
   zone     = "${var.dnsZone}."
   cname    = "${dns_a_record_set.workhorse.name}.${var.dnsZone}."
   name     = each.key
-  ttl      = 10
+  ttl      = var.ttl
 }

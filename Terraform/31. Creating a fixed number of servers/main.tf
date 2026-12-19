@@ -3,7 +3,7 @@ module "cloud-init" {
   count  = var.serverCount
 
   configs = [
-    module.ssh.ssh_config[tostring(count.index)], #TODO document this change to string
+    module.ssh.ssh_config[tostring(count.index)],
     file("templates/nginx.yaml")
   ]
 }
@@ -23,7 +23,6 @@ resource "hcloud_server" "servers" {
 
 module "dns" {
   source = "../Modules/DNS"
-
   count = length(hcloud_server.servers)
 
   a_records = tomap({
