@@ -1,6 +1,7 @@
 package firewall;
 
 import com.pulumi.hcloud.inputs.FirewallRuleArgs;
+import lombok.NonNull;
 
 import java.util.List;
 import java.util.Set;
@@ -16,7 +17,7 @@ public class FirewallRuleFactory {
      * @param rules Rules to add to the firewall arguments.
      * @return The resulting {@link List} of {@link FirewallRuleArgs}
      */
-    public static List<FirewallRuleArgs> createDefaultFirewallRules(Set<DefaultFirewallRule> rules) {
+    public static List<FirewallRuleArgs> createDefaultFirewallRules(@NonNull Set<DefaultFirewallRule> rules) {
         return rules.stream().map(
                 rule -> {
                     FirewallRuleArgs.Builder builder = FirewallRuleArgs.builder()

@@ -9,7 +9,7 @@ import com.pulumi.hcloud.PrimaryIp;
  * @param ip {@link com.pulumi.hcloud.PrimaryIp} that should be assigned to the server instance
  * @param cloudConfig The <i>cloud-init</i> configuration that should be passed to the server via <i>user-data</i>
  */
-public record ServerParameters(
+record ServerParameters(
         String name,
         PrimaryIp ip,
         String cloudConfig

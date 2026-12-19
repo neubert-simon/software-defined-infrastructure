@@ -5,7 +5,6 @@ import com.pulumi.Context;
 import com.pulumi.Pulumi;
 import com.pulumi.hcloud.Firewall;
 import com.pulumi.hcloud.FirewallArgs;
-import com.pulumi.hcloud.PrimaryIp;
 import com.pulumi.hcloud.Server;
 import com.pulumi.hcloud.inputs.ServerPublicNetArgs;
 import dns.ARecordFactory;
@@ -36,6 +35,7 @@ import static firewall.DefaultFirewallRule.*;
 public final class App {
 
     private static final Set<String> servers = Set.of("www", "cloud");
+    private static final String cloudConfigFile = "cloud-config.yaml";
 
     /**
      * Runs the Pulumi stack.
@@ -81,9 +81,7 @@ public final class App {
         return new Server(parameters.name(),
                 DefaultServerConfig.defaultServerArgs()
                         .name(parameters.name())
-                        .firewallIds(firewall.id().applyValue(
-                                id -> List.of(Integer.parseInt(id)))
-                        )
+                        .firewallIds(firewall.id().applyValue(id -> List.of(Integer.parseInt(id))))
                         .publicNets(ServerPublicNetArgs.builder()
                                 .ipv4(parameters.ip().id().applyValue(Integer::parseInt))
                                 .build())
@@ -119,17 +117,18 @@ public final class App {
         List<ServerParameters> serverParameters = new ArrayList<>();
 
         for (String server : servers) {
-            PrimaryIp ip = PrimaryIpFactory.createPrimaryIPv4(server);
-
             String cloudConfig;
-            try (InputStream in = App.class.getResourceAsStream("/cloud-config.yaml")) {
+            try (InputStream in = App.class.getResourceAsStream("/" + cloudConfigFile)) {
+                assert in != null;
                 cloudConfig = CloudConfigFactory.getCloudConfigFromClasspath(
                         in, Map.of("${commonName}", server + "." + zone)
                 );
             }
-
-            serverParameters.add(new ServerParameters(server, ip, cloudConfig));
+            serverParameters.add(new ServerParameters(
+                    server, PrimaryIpFactory.createPrimaryIPv4(server), cloudConfig
+            ));
         }
+
         return serverParameters;
     }
 

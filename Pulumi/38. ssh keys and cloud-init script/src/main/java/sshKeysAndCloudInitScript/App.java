@@ -25,6 +25,7 @@ import static server.DefaultServerConfig.NAME;
 public final class App {
 
     private static final String sshPublicKeyIdentifier = "userSshPublicKey";
+    private static final String cloudConfigFile = "cloud-config.yaml";
 
     /**
      * Runs the pulumi stack.
@@ -80,8 +81,8 @@ public final class App {
      */
     private static String getCloudInitCode() throws IOException {
         String cloudInitCode;
-        try (InputStream input = App.class.getResourceAsStream("/cloud-config.yaml")) {
-            if (input == null) throw new FileNotFoundException("cloud-config.yaml");
+        try (InputStream input = App.class.getResourceAsStream("/" + cloudConfigFile)) {
+            if (input == null) throw new FileNotFoundException(cloudConfigFile);
             cloudInitCode = new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
         return cloudInitCode;

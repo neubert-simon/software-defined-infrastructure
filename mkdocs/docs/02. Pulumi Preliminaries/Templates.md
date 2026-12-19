@@ -30,7 +30,7 @@ Update those and rename the files to `.env` as well.
 ## Workspace
 
 This directory contains the template for Java Pulumi exercise projects.
-It contains the Java project template populated with variables that get replaced by the `up.sh` shell script.
+It contains the Java project template populated with variables that get replaced by the `init.sh` shell script.
 
 ### Pulumi.yaml
 
@@ -52,8 +52,7 @@ template:
 
 The `pom.xml` file includes the parent configuration and lists the dependency to the `Components` module:
 It contains string templates for the project name, which get interpolated by the `init.sh` script.
-The template also contains the `exec maven` plugin, since execution of `pulumi up` requires Maven to be executable via
-the CLI.
+The template also configures the exec-maven-plugin, which allows Pulumi to execute the Java application through Maven.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -103,7 +102,9 @@ The Java template contains the default server configuration.
 Since the package gets renamed by the `init.sh` script, the package declaration is handled via string template:
 
 ```java
-package ${PROJECT};
+package $
+
+{PROJECT};
 
 import ...
 

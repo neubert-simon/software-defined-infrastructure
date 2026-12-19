@@ -2,6 +2,7 @@ package server;
 
 import com.pulumi.hcloud.PrimaryIp;
 import com.pulumi.hcloud.PrimaryIpArgs;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.Map;
 
@@ -18,7 +19,7 @@ public class PrimaryIpFactory {
      * @param serverName The unique name of the server that the IP should be created for
      * @return The primary IPv4 for the server
      */
-    public static PrimaryIp createPrimaryIPv4(String serverName) {
+    public static PrimaryIp createPrimaryIPv4(@NotBlank String serverName) {
         return new PrimaryIp(serverName + "_primary-ip", PrimaryIpArgs.builder()
                 .name(serverName + "_primary-ip")
                 .location("nbg1")
@@ -27,5 +28,4 @@ public class PrimaryIpFactory {
                 .labels(Map.of("key", "value"))
                 .build());
     }
-
 }

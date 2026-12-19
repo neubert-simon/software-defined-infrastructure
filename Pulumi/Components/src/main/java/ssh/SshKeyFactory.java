@@ -2,6 +2,8 @@ package ssh;
 
 import com.pulumi.hcloud.SshKey;
 import com.pulumi.hcloud.SshKeyArgs;
+import jakarta.validation.constraints.NotBlank;
+import lombok.NonNull;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,7 +22,7 @@ public class SshKeyFactory {
      * @return The {@link SshKey} instance
      * @throws IOException if accessing the public key file fails
      */
-    public static SshKey createSshKeyFromFile(Path path, String sshPublicKeyIdentifier) throws IOException {
+    public static SshKey createSshKeyFromFile(@NonNull Path path, @NotBlank String sshPublicKeyIdentifier) throws IOException {
         final String content = Files.readString(path);
         return new SshKey(
                 sshPublicKeyIdentifier,

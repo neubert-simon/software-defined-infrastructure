@@ -1,6 +1,7 @@
 package cloudInit;
 
-import java.io.FileNotFoundException;
+import lombok.NonNull;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -20,10 +21,7 @@ public class CloudConfigFactory {
      * @return The <i>cloud-init</i> configuration as {@link String}
      * @throws IOException if parsing the {@link InputStream} fails
      */
-    public static String getCloudConfigFromClasspath(InputStream in, Map<String, String> interpolation) throws IOException {
-
-        if (in == null) throw new FileNotFoundException("cloud-config.yaml");
-
+    public static String getCloudConfigFromClasspath(@NonNull InputStream in, @NonNull Map<String, String> interpolation) throws IOException {
         String cloudConfig = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 
         for (String key : interpolation.keySet()) {

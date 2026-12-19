@@ -15,7 +15,7 @@ production environment.
 Employing mechanisms to verify strict uniqueness, or existence and readability of every resource needed for the solution
 would unnecessarily clutter the source code.
 
-Factories further return instances of resources they create.
+Factories return instances of resources they create.
 These return values are not always strictly necessary, since instantiating the objects already causes Pulumi to create
 the corresponding infrastructure. This is known, but the methods were written this way in case attributes of the created
 resources would be needed in future exercises after instantiation.
