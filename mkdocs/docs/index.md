@@ -13,10 +13,15 @@ individual parts of each solution.
 It is advisable to read through the Preliminaries sections before viewing the solutions.
 They detail how to set up the project files to replicate the results with the provided solutions.
 
+They also contain documentation for commonly shared Modules / Components, which are used across many exercises.
+This shared logic will not be explained in the solutions themselves, it will only be mentioned which modules have been
+used to what end. Refer to the Preliminaries to read the documentation of reusable components before
+reading the individual solutions.
+
 Solutions have not been created to be executable concurrently. Please destroy all infrastructure created by an exercise
 before moving on to the next.
 
-### Documentation Structure
+## Documentation Structure
 
 - The **task pages** contain the original exercise description at the time of submission.
   They log the exercise descriptions, as well as the introduced topics and related literature.
