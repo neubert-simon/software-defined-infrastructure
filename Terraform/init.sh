@@ -15,7 +15,7 @@ mkdir -p "$EX/templates"
 
 cp -R Templates/. "./$EX/"
 
-find "./$EX" -type f -name '*.template' | while IFS= read -r file; do
+find "./$EX" -type f -name '*.template' ! -name 'config.auto.tfvars.template' | while IFS= read -r file; do
     mv "$file" "${file%.template}"
 done
 

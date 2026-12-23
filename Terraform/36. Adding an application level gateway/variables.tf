@@ -1,13 +1,13 @@
 # DNS
+variable "dnsServer" {
+  type        = string
+  description = "The DNS server that will be used to register DNS records"
+}
+
 variable "zone" {
   type        = string
   description = "The zone that will be used to create /etc/hosts entries"
   default     = "sdi.hdm-stuttgart.cloud"
-}
-
-variable "dnsServer" {
-  type        = string
-  description = "The DNS server that will be used to register DNS records"
 }
 
 variable "keyName" {
@@ -30,8 +30,8 @@ variable "ttl" {
   type    = number
   default = 10
 }
-# Network
 
+# Network
 variable "networkRange" {
   type        = string
   description = "The private network IP address range"
