@@ -17,6 +17,5 @@ setup necessary to run the provided solutions:
 ```bash
 sudo apt install terraform
 ```
-
-- Check if the exercise requires custom variable values (e.g. via a `config.auto.tfvars` file)
+- Check if the exercise requires custom variable values, i.e. contains a `config.auto.tfvars.template` file
 - Run `Terraform/apply.sh` and provide the exercise number as an argument

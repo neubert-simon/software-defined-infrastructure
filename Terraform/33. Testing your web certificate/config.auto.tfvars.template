@@ -1,0 +1,7 @@
+server        = "dnsServer"
+keyName       = "keyName"
+keyAlgorithm  = "keyAlgorithm"
+zone          = "zone"
+ttl           = 10
+serverName    = "www"
+serverAliases = ["mail", "cloud"]

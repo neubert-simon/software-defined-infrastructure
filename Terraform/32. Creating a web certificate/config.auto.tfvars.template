@@ -1,0 +1,4 @@
+server       = "dnsServer"
+keyName      = "keyName"
+keyAlgorithm = "keyAlgorithm"
+zone = "zone"

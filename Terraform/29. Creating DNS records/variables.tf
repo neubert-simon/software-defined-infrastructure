@@ -1,5 +1,5 @@
 # Provider
-variable "server" {
+variable "dnsServer" {
   type        = string
   description = "The DNS server that will be used to register DNS records"
 }

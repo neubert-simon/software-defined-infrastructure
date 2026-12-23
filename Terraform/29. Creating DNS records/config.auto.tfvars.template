@@ -1,0 +1,8 @@
+dnsServer       = "dnsServer"
+keyName      = "keyName"
+keyAlgorithm = "keyAlgorithm"
+dnsZone       = "zone"
+
+serverIp      = "1.2.3.4"
+serverName    = "workhorse"
+serverAliases = ["www", "mail", "test", "cloud"]

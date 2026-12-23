@@ -1,6 +1,6 @@
 provider "dns" {
   update {
-    server        = var.server
+    server        = var.dnsServer
     key_name      = var.keyName
     key_algorithm = var.keyAlgorithm
     key_secret    = var.dns_secret
