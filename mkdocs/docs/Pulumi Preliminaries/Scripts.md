@@ -23,8 +23,10 @@ It can be called with any Pulumi exercise number as a command line argument.
 ## Destroy Script (_destroy.sh_)
 
 A script to tear down a previously created infrastructure.
-This script destroys the stack by default.
+Call it with any exercise number as a command line argument to destroy any infrastructure created by a specific exercise
+solution, or omit the number to run the _destroy_ command in every Pulumi directory.
 
+This script destroys the stack by default.
 To prevent this, remove the `--remove` flag from this line:
 
 ```bash

@@ -12,12 +12,10 @@ To follow the solutions provided, please ensure the following prerequisites are 
 ## Quick Start
 
 - Install dependencies:
-
 ```bash
 sudo apt install openjdk-25-jdk-headless
 sudo apt install maven
 curl -fsSL https://get.pulumi.com | sh
 ```
-
 - Check if the exercise requires environment variables to be set via an `.env.template` file in the exercise directory
 - Run `Pulumi/up.sh` and provide the exercise number as an argument

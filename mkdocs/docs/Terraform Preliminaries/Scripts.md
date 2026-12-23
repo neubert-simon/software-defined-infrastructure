@@ -23,7 +23,7 @@ The script was written to make the exercise results easily reproducible from the
 A script to run `terraform destroy` from any directory.
 Pass the exercise number to run the command in one specific directory, or invoke it without an argument to run
 `terraform destroy` in every exercise directory.
-The latter will fail if `terraform init` hasn't been run in every exercise directory beforehand.
+The script will fail if `terraform init` hasn't been run in every exercise directory it is being applied to beforehand.
 
 ## Locking Script (_lock.sh_)
 
