@@ -7,7 +7,7 @@ documented with Javadoc.
 Methods with a visibility lower than public have been documented for the purposes of the course work submission with
 Javadoc, even though they are not exposed as part of the API of any given service.
 
-Every exercise references the corresponding Javadoc, but this page servers as a central navigation menu:
+Every exercise references the corresponding Javadoc, but this page serves as a central navigation menu:
 
 ## Exercises
 
