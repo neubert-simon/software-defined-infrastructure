@@ -4,7 +4,8 @@
 
 The script _inits.sh_ was written to facilitate easy module creation.
 It creates an exercise directory, copies the .env file and template Terraform code, and runs `terraform init` in the
-newly created directory.
+newly created directory. Assume this script was used to create each exercise directory. The documentation will mention
+which alteration to the templates are necessary for each solution after running _init.sh_ (or copying the templates).
 
 ## Apply Script (_apply.sh_)
 

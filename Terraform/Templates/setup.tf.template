@@ -48,7 +48,7 @@ module "ssh_wrapper" {
   user_private_key = module.config.pk
   servers = {
       (module.server.serverName_g01) = {
-        publicKey  = module.ssh.host_public_keys[0]
+        publicKey  = module.ssh.host_public_keys[module.server.serverName_g01]
         commonName = one(module.dns.common_names[hcloud_server.g01.ipv4_address])
       }
   }

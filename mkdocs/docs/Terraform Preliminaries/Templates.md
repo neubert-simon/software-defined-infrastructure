@@ -7,7 +7,8 @@ necessary.
 
 ### Template Usage in Exercise Solutions
 
-> Assume the _init.sh_ script was run to create all exercises. If anything was altered, the setup section of that
+> Assume the [_init.sh_](./Scripts.md#init-script-_initsh_) script was run to create all exercises. If anything was
+> altered, the setup section of that
 > exercise's solution page will specify which steps were taken. Some template content might not be necessary for every
 > exercise, feel free to remove any superfluous code in those cases.
 
@@ -15,7 +16,7 @@ necessary.
 
 > If you elect not to use the [init.sh](Scripts.md#init-script-_initsh_) script when creating a new module for an
 > exercise, you need to manually copy the template files into the exercise directory and remove the `.template` suffix
-> or create your own files.
+> (or create your own files).
 
 ## .env.template
 
@@ -37,7 +38,7 @@ To learn more, visit:
 
 ## main.tf.template
 
-The file `main.tf.template` contains everything needed for the default server configuration.
+The file `main.tf.template` contains the default server configuration.
 
 It instantiates the module `Modules/CloudInit` and prefills the `configs` variable with the output of the `SSH` module,
 since a
@@ -64,7 +65,7 @@ resource "hcloud_server" "g01" {
   location    = module.server.serverLocation
 
   firewall_ids = [module.firewall.firewallID]
-  ssh_keys     = module.hetzner.authorizedKeys
+  ssh_keys = module.hetzner.authorizedKeys
 
   user_data = module.cloud-init.user-data
 }
@@ -77,10 +78,10 @@ module "dns" {
   source = "../Modules/DNS"
   a_records = tomap({
     (module.server.serverName_g01) = {
-      zone      = var.zone
-      name      = module.server.serverName_g01
+      zone = var.zone
+      name = module.server.serverName_g01
       addresses = [hcloud_server.g01.ipv4_address]
-      ttl       = var.ttl
+      ttl  = var.ttl
     }
   })
   cname_records = []
@@ -91,9 +92,13 @@ Don't forget to supply authorized keys in `Modules/Conf`!
 
 Read the [Modules Documentation](Modules.md) to learn more about the common modules.
 
-## setup.tf
+## setup.tf.template
 
-The file `setup.tf` sets up the common configuration shared by most exercises.
+The file `setup.tf.template` sets up the common configuration shared by most exercises.
+The configuration in this file will not need much alteration in most cases.
+Usually the firewall gets an additional rule added to it, but otherwise the configuration stays mostly unchanged.
+Since this code can therefore be considered boilerplate, but can't be elegantly extracted into its own module, it has
+been pooled in a separate file.
 
 ### Providers
 
@@ -145,20 +150,19 @@ There is a placeholder for the firewall rule names, which enables SSH traffic by
 ```terraform
 module "firewall" {
   source = "../Modules/Firewall"
-  rules  = ["ssh"]
+  rules = ["ssh"]
 }
 ```
 
 ### SSH
 
 The default SSH configuration is loaded. This generates the _cloud-init_ configuration provided by the `SSH` module, as
-well as
-the SSH wrapper scripts created via the `SshKnownHosts` module for the default server:
+well as the SSH wrapper scripts created via the `SshKnownHosts` module for the default server:
 
 ```terraform
 module "ssh" {
   source      = "../Modules/SSH"
-  serverNames = [module.server.serverName_g01]
+  serverNames = toset([module.server.serverName_g01])
 }
 
 module "ssh_wrapper" {
@@ -167,10 +171,20 @@ module "ssh_wrapper" {
   bin              = module.config.bin
   user             = module.config.loginUserName
   user_private_key = module.config.pk
-  servers          = { (module.server.serverName_g01) = hcloud_server.g01.id }
-  host_keys        = module.ssh.host_public_keys
+  servers = {
+    (module.server.serverName_g01) = {
+      publicKey  = module.ssh.host_public_keys[module.server.serverName_g01]
+      commonName = one(module.dns.common_names[hcloud_server.g01.ipv4_address])
+    }
+  }
 }
 ```
+
+The servers common name is fetched from the `DNS` module via its IP. 
+The one function ensures that only one name has been registered to the IP:
+To learn more about the applied function, visit:
+
+- [HashiCorp - one](https://developer.hashicorp.com/terraform/language/functions/one)
 
 ### DNS
 

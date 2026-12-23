@@ -37,15 +37,6 @@ module "firewall" {
   rules  = ["ssh", "http", "https"]
 }
 
-provider "dns" {
-  update {
-    server        = var.dnsServer
-    key_name      = var.keyName
-    key_algorithm = var.keyAlgorithm
-    key_secret    = var.dns_secret
-  }
-}
-
 #SSH config
 module "ssh" {
   source      = "../Modules/SSH"
@@ -64,5 +55,15 @@ module "ssh_wrapper" {
       publicKey  = module.ssh.host_public_keys[module.server.serverName_g01]
       commonName = hcloud_server.g01.ipv4_address
     }
+  }
+}
+
+#DNS
+provider "dns" {
+  update {
+    server        = var.dnsServer
+    key_name      = var.keyName
+    key_algorithm = var.keyAlgorithm
+    key_secret    = var.dns_secret
   }
 }

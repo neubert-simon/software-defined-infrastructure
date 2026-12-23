@@ -14,7 +14,7 @@ This module was created to provide a centralized repository for common configura
 These values could have been set via variables, but since they are used in almost every exercise, the decision was made
 to expose them through a module.
 
-The file `config.tf` contains commonly used values.
+The file `config.tf.template` contains commonly used values.
 Update `config.tf.template` with your desired values and rename it to `config.tf` **before running `terraform apply`**
 for any exercise.
 
@@ -51,20 +51,20 @@ output "loginUserName" {
 
 ### _bin_ Directory
 
-To execute generated shell scripts from any location on your file system, the exercises create them in a user specified
-directory. You may supply a `bin` directory, or any directory on your `$PATH`:
+To execute generated shell scripts from any location on your file system, the exercises create them in the user
+specified
+`bin` directory. You may supply any directory on your `$PATH`:
 
 ```terraform
 output "bin" {
   description = "Local user bin directory"
   type        = string
-  value       = ADD YOUR
-bin DIRECTORY OR ANY DIRECTORY ON YOUR PATH HERE (ensure terraform can write to the directory)
+  value       = "ADD YOUR bin DIRECTORY OR ANY DIRECTORY ON YOUR PATH HERE (ensure Terraform can write to the directory)"
 }
 ```
 
 **Note**:
-> If you wish to chose a location for the scripts that isn't known to your machine via `$PATH`, take care to invoke the
+> If you wish to choose a location for the scripts that isn't known to your machine via `$PATH`, take care to invoke the
 > generated scripts like you would any regular shell script (`./`).
 
 To learn more, visit;
@@ -75,7 +75,7 @@ To learn more, visit;
 ### Private-key file
 
 The submitted solutions require the user to specify the private key file that SSH connections will be established with.
-Add the **filepath** to the key-file to the output:
+Add the **filepath** to the key-file:
 
 ```terraform
 output "pk" {
@@ -94,8 +94,24 @@ Add your E-Mail address to the corresponding output directive:
 output "email" {
   description = "E-Mail for certificate creation"
   type        = string
-  value       = "YOUR E-MAIL (or a placeholder) HERE"
+  value       = "YOUR E-MAIL HERE"
 }
+```
+
+### Example Usage
+
+To use this module, instantiate it first, then access it via the `module` keyword:
+
+```terraform
+module "config" {
+  source = "../Modules/Conf"
+}
+
+module "ssh_wrapper" {
+  source = "../Modules/SshKnownHosts"
+  ...
+  bin    = module.config.bin
+  user   = module.config.loginUserName
 ```
 
 ## Firewall
@@ -126,7 +142,7 @@ To learn more, visit:
 - [Terraform Registry - hcloud_firewall](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/firewall)
 - [HashiCorp - Dynamic Blocks](https://developer.hashicorp.com/terraform/language/expressions/dynamic-blocks)
 
-The rule names are passed in as variables (declared in `variables.tf`) when the module is instantiated:
+The rule names are passed in via variable (declared in `variables.tf`) when the module is instantiated:
 
 ```terraform
 variable "rules" {
@@ -172,6 +188,25 @@ output "firewallID" {
 }
 ```
 
+### Example Usage
+
+Instantiate the module with the desired firewall rules:
+
+```terraform
+module "firewall" {
+  source = "../Modules/Firewall"
+  rules = ["ssh", "http"]
+}
+```
+
+Attach the firewall to a server:
+
+```terraform
+resource "hcloud_server" "g01" {
+  ...
+  firewall_ids = [module.firewall.firewallID]
+```
+
 ## Hetzner
 
 Most exercises utilize _cloud-init_ to configure SSH (see [SSH module](#ssh)).
@@ -199,6 +234,21 @@ output "authorizedKeys" {
 }
 ```
 
+### Example Usage
+
+Instantiate the module with your _hcloud_-Token, and use the `authorized_keys` output during server creation:
+
+```terraform
+module "hetzner" {
+  source       = "../Modules/Hetzner"
+  hcloud_token = var.hcloud_token
+}
+
+resource "hcloud_server" "g01" {
+  ...
+  ssh_keys = module.hetzner.authorizedKeys
+```
+
 ## Server
 
 The file `output.tf` contains common server attributes:
@@ -207,18 +257,6 @@ The file `output.tf` contains common server attributes:
 - A **default image** (`Debian 13`)
 - A **default server type** (`cx23`, the cheapest kind)
 - A **default server location** (`nbg1` - Nuremberg, Germany)
-
-These attributes have been added to the default server resource present
-in `Templates/main.tf.template`:
-
-```terraform
-resource "hcloud_server" "g01" {
-  name        = module.server.serverName_g01
-  image       = module.server.serverImage
-  server_type = module.server.serverType
-  location    = module.server.serverLocation
-}
-```
 
 Below is an example of such an `output` directive:
 
@@ -249,42 +287,19 @@ To read more about server configuration, visit:
 
 - [Terraform Registry - hcloud_server](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/server.html)
 
-## SSH
+### Example Usage
 
-This module was added as part of the solution
-for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md),
-and subsequently adapted to work with a list of servers.
-It has been in use for most exercises following no. 25.
+These attributes have been added to the default server resource present
+in `Templates/main.tf.template`:
 
-The `SSH` module creates a _cloud-init_ configuration for the default SSH configuration with the following setup:
-
-- Disable root login
-- Disable password authentication
-- Set up an authorized user with sudo privileges (default: `devops`)
-- Set up authorized keys for the aforementioned user
-- Create and expose an SSH key-pair (to be used with e.g. [SshKnownHosts](#sshknownhosts))
-
-## SshKnownHosts
-
-This module was added as part of the solution
-for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md).
-It has been in use for most exercises following no. 25.
-
-The `SshKnownHosts` module creates wrappers for the SSH and SCP commands.
-
-It creates three local files per server:
-
-1. `known_hosts`<br>
-   A _known_hosts_ file will be created in the `gen` directory of the calling module.
-   This file contains the server's IP and public key.
-
-2. `ssh` wrapper<br>
-   A wrapper script for _ssh_ will be created in your `bin` directory.
-   It uses the `known_hosts` file to avoid a host key verification failure.
-
-3. `scp`wrapper<br>
-   A wrapper script for _scp_ will be created in your `bin` directory.
-   It uses the `known_hosts` file to avoid a host key verification failure.
+```terraform
+resource "hcloud_server" "g01" {
+  name        = module.server.serverName_g01
+  image       = module.server.serverImage
+  server_type = module.server.serverType
+  location    = module.server.serverLocation
+}
+```
 
 ## CloudInit
 
@@ -345,6 +360,118 @@ output "user-data" {
 }
 ```
 
+### Example Usage
+
+Instantiate the module and pass the string content of one or multiple valid configurations as a list via the `configs`
+variable:
+
+```terraform
+module "cloud-init" {
+  for_each = local.servers
+  source   = "../Modules/CloudInit"
+  configs = [
+    module.ssh.ssh_config[each.key],
+    templatefile("templates/hosts.yaml", {
+      hosts = tomap({
+        for name, server in local.servers :
+        server.ip => server.commonName
+      })
+    }),
+    each.value.template
+  ]
+}
+```
+
+## SSH
+
+This module was added as part of the solution
+for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md),
+and subsequently adapted to work with a list of servers.
+It has been in use for most exercises following no. 25.
+
+The `SSH` module creates a _cloud-init_ configuration for the default SSH configuration with the following setup:
+
+- Disable root login
+- Disable password authentication
+- Set up an authorized user with sudo privileges (default: `devops`)
+- Set up authorized keys for the aforementioned user
+- Create and expose an SSH key-pair (to be used with e.g. [SshKnownHosts](#sshknownhosts))
+
+### Example Usage
+
+Instantiate the module, providing a set of the server names SSH-configs should be created for:
+
+```terraform
+module "ssh" {
+  source = "../Modules/SSH"
+  serverNames = toset([local.gateway, local.internal])
+}
+```
+
+Use the configs in conjunction with the `CloudInit` module, to create combined configurations for the servers:
+
+```terraform
+module "cloud-init" {
+  for_each = local.servers
+  source   = "../Modules/CloudInit"
+  configs = [
+    module.ssh.ssh_config[each.key],
+    ...
+```
+
+## SshKnownHosts
+
+This module was added as part of the solution
+for [Ex. 25 - A module for ssh host key handling](../25.%20A%20module%20for%20ssh%20host%20key%20handling/1.%20Solution.md#sshknownhosts).
+It has been in use for most exercises following no. 25.
+
+The `SshKnownHosts` module creates wrappers for the SSH and SCP commands.
+
+It creates three local files per server:
+
+1. `known_hosts`<br>
+   A _known_hosts_ file will be created in the `gen` directory of the calling module.
+   This file contains the server's IP and public key.
+
+2. `ssh` wrapper<br>
+   A wrapper script for _ssh_ will be created in your `bin` directory.
+   It uses the `known_hosts` file to avoid a host key verification failure.
+
+3. `scp`wrapper<br>
+   A wrapper script for _scp_ will be created in your `bin` directory.
+   It uses the `known_hosts` file to avoid a host key verification failure.
+
+### Example Usage
+
+Instantiate the module with the following:
+
+- The absolute path to the exercise module directory (for the script to place generated files in relatively)
+- The user's `bin` directory
+- The desired login username
+- The private key file the scripts should use to authenticate with
+- A map containing server information mapped by the server name:
+    - The public key of the host (for the _known_hosts_ files)
+    - The common name (or IP) address of the target machine
+
+
+```terraform
+module "ssh_wrapper" {
+  source = "../Modules/SshKnownHosts"
+
+  moduleDir        = abspath(path.module)
+  bin              = module.config.bin
+  user             = module.config.loginUserName
+  user_private_key = module.config.pk
+  servers = {
+    (hcloud_server.gateway.name) = {
+      publicKey  = module.ssh.host_public_keys[local.gateway]
+      commonName = one(module.dns.common_names[hcloud_server.gateway.ipv4_address])
+    }
+  }
+}
+```
+
+
 ## DNS
 
 This module was created to outsource common DNS record creation logic as part
@@ -352,3 +479,49 @@ of [solution 30](../30.%20Creating%20a%20host%20with%20corresponding%20DNS%20ent
 
 It creates `A` and `CNAME` records based on provided input and outputs all A-record common names mapped to their
 respective IP.
+
+### Example Usage
+
+Set up the DNS provider with variables the user provides:
+
+```terraform
+provider "dns" {
+  update {
+    server        = var.dnsServer
+    key_name      = var.keyName
+    key_algorithm = var.keyAlgorithm
+    key_secret    = var.dns_secret
+  }
+}
+```
+
+Pass the information for the records that should be created when instantiating the module:
+Provide A-records as a map, and C-Name records as a list of objects:
+
+```terraform
+module "dns" {
+  source = "../Modules/DNS"
+
+  a_records = tomap({
+    "apex" = {
+      zone      = var.zone
+      name      = null
+      addresses = [hcloud_server.g01.ipv4_address]
+      ttl       = var.ttl
+    }
+    "host" = {
+      zone      = var.zone
+      name      = var.serverName
+      addresses = [hcloud_server.g01.ipv4_address]
+      ttl       = var.ttl
+    }
+  })
+  cname_records = [
+    {
+      aliases = setsubtract(var.serverAliases, toset([var.serverName]))
+      zone    = var.zone
+      cname   = var.serverName
+      ttl     = var.ttl
+  }]
+}
+```

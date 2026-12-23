@@ -16,7 +16,7 @@ output "loginUserName" {
 output "bin" {
   description = "Local user bin directory"
   type = string
-  value = ADD YOUR bin DIRECTORY OR ANY DIRECTORY ON YOUR PATH HERE (ensure terraform can write to the directory)
+  value = "ADD YOUR bin DIRECTORY OR ANY DIRECTORY ON YOUR PATH HERE (ensure Terraform can write to the directory)"
 }
 
 output "pk" {

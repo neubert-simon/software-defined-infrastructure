@@ -27,16 +27,6 @@ module "hetzner" {
   hcloud_token = var.hcloud_token
 }
 
-# DNS
-provider "dns" {
-  update {
-    server        = var.dnsServer
-    key_name      = var.keyName
-    key_algorithm = var.keyAlgorithm
-    key_secret    = var.dns_secret
-  }
-}
-
 # Firewall
 module "firewall" {
   source = "../Modules/Firewall"
@@ -64,5 +54,15 @@ module "ssh_wrapper" {
       publicKey  = module.ssh.host_public_keys[count.index]
       commonName = one(module.dns[count.index].common_names[hcloud_server.servers[count.index].ipv4_address])
     }
+  }
+}
+
+# DNS
+provider "dns" {
+  update {
+    server        = var.dnsServer
+    key_name      = var.keyName
+    key_algorithm = var.keyAlgorithm
+    key_secret    = var.dns_secret
   }
 }
