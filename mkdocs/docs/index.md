@@ -5,10 +5,12 @@ the [Software defined Infrastructure lecture exercises](https://medieninformatik
 
 ## Exercise solutions
 
-All solutions are documented and can be navigated to via the sidebar to the left.
-There is a page for each exercise.
+All solutions are documented per exercise and can be navigated via the sidebar to the left.
+There is a tab for each exercise, containing the documentation for the respective solution.
+Each page has a Table of Contents on the right hand side of the page that can be used to navigate
+individual parts of each solution.
 
-Before viewing the solutions, it is advisable to read through the Preliminaries sections.
+It is advisable to read through the Preliminaries sections before viewing the solutions.
 They detail how to set up the project files to replicate the results with the provided solutions.
 
 Solutions have not been created to be executable concurrently. Please destroy all infrastructure created by an exercise
