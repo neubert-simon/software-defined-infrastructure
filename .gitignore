@@ -38,7 +38,7 @@ venv/
 .venv/
 
 # mkdocs
-/site
+*/site
 
 # Project files
 **/Conf/config.tf
