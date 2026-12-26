@@ -4,10 +4,6 @@
 }
 
 /* Sidebars */
-.md-sidebar {
-    top: 50px !important;
-}
-
 .md-sidebar--primary {
     width: 12rem;
     padding-left: 2rem;
