@@ -1,0 +1,31 @@
+/* Overall layout */
+.md-grid {
+    max-width: 100%;
+}
+
+/* Sidebars */
+.md-sidebar--primary {
+    width: 12rem;
+    padding-left: 2rem;
+}
+
+.md-sidebar--secondary {
+    width: 12rem;
+}
+
+/* Main content */
+.md-content {
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+/* Navigation entries */
+.md-nav__link {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+}
+
+/* Footer */
+.md-footer {
+    display: none;
+}
