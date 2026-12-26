@@ -1,5 +1,17 @@
 # Components
 
+Templates can be found in the `Pulumi/Components` directory:
+
+```
+.
+├── README.md
+├── mkdocs
+└── Pulumi
+    ├── Components
+    ├── ...
+    └── ...
+```
+
 Components have been written to be used across multiple exercises.
 Since the scope of Pulumi exercises is reduced compared to the Terraform exercises, code shared between the exercises is
 not as abstract and modular as it might be in a production setting.

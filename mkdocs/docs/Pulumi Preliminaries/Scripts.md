@@ -1,5 +1,18 @@
 # Scripts
 
+The shell scripts can be found in the `Pulumi` directory:
+
+```
+.
+├── README.md
+├── mkdocs
+└── Pulumi
+    ├── init.sh
+    ├── up.sh
+    ├── destroy.sh
+    └── ...
+```
+
 ## Init script (_init.sh_)
 
 The _init.sh_ script creates exercise modules from the `Templates` directory.

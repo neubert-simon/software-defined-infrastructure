@@ -1,6 +1,6 @@
 # Templates
 
-Templates can be found in the `Templates` directory:
+Templates can be found in the `Pulumi/Templates` directory:
 
 ```
 .
@@ -8,7 +8,7 @@ Templates can be found in the `Templates` directory:
 ├── mkdocs
 └── Pulumi
     ├── Templates
-    └── ...
+    ├── ...
     └── ...
 ```
 

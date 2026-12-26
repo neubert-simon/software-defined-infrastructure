@@ -1,5 +1,19 @@
 # Scripts
 
+The shell scripts can be found in the `Terraform` directory:
+
+```
+.
+├── README.md
+├── mkdocs
+└── Terraform
+    ├── init.sh
+    ├── apply.sh
+    ├── destroy.sh
+    ├── lock.sh
+    └── ...
+```
+
 ## Init Script (_init.sh_)
 
 The script _inits.sh_ was written to facilitate easy module creation.

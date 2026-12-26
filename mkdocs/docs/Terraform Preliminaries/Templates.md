@@ -1,6 +1,17 @@
 # Templates
 
-Templates can be found in the `Templates` directory.
+Templates can be found in the `Pulumi/Templates` directory:
+
+```
+.
+├── README.md
+├── mkdocs
+└── Pulumi
+    ├── Templates
+    ├── ...
+    └── ...
+```
+
 The templates in this directory contain the skeleton for single server creation.
 If you intend to create multiple servers at once, altering the template beyond switching around a few values is
 necessary.

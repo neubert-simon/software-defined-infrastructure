@@ -1,5 +1,17 @@
 # Modules
 
+Modules can be found in the `Terraform/Modules` directory:
+
+```
+.
+├── README.md
+├── mkdocs
+└── Terraform
+    ├── Modules
+    ├── ...
+    └── ...
+```
+
 This section details all common modules used across multiple exercises.
 Different modules have been created in the `Modules` directory, which instantiate resources, generate files and provide
 _outputs_ that are used throughout the projects.
